@@ -1,7 +1,7 @@
 // ── Biwaire Maison Card ─────────────────────────────────────────────
 // La maison en photo : la scène suit la météo et l'heure (12 photos), les flux d'énergie
 // sont animés sur la photo avec leur puissance, les tuiles du haut ouvrent leurs panneaux (comme la
-// carte Eco) et jusqu'à 6 batteries sont affichées en bas.
+// carte Eco) et jusqu'à 8 batteries sont affichées en bas.
 const VERSION = '__VERSION__';
 const IMG = __IMAGES__;
 const W0 = 1600, H0 = 900;
@@ -118,7 +118,7 @@ svg.flows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;o
 .kp.off .fl{opacity:.2}.kp.cool .fl{fill:#6fc8ff}.kp.run .fan{transform-origin:18px 24px;animation:sp 1.2s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 #bats{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:12px;pointer-events:none}
 .bc{pointer-events:auto;cursor:pointer;width:230px;display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:linear-gradient(165deg,rgba(14,36,76,.8),rgba(6,16,36,.86));border:1.5px solid rgba(110,215,255,.5);box-shadow:0 6px 18px rgba(0,0,0,.4);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-#bats.n5 .bc,#bats.n6 .bc{width:218px;gap:10px;padding:9px 10px}#bats.n6{gap:10px}
+#bats.n5 .bc,#bats.n6 .bc{width:218px;gap:10px;padding:9px 10px}#bats.n6{gap:10px}#bats.n7,#bats.n8{gap:8px;padding:0 70px}#bats.n7 .bc{width:196px;gap:8px;padding:8px 9px}#bats.n8 .bc{width:172px;gap:7px;padding:8px 7px}#bats.n7 .cell,#bats.n8 .cell{width:28px;height:58px}#bats.n7 .cell:before,#bats.n8 .cell:before{left:7px;width:8px}#bats.n7 b,#bats.n8 b{font-size:27px}#bats.n7 small,#bats.n8 small{font-size:14px;max-width:125px}#bats.n7 span,#bats.n8 span{font-size:13px}#bats.n8 b{font-size:25px}
 .bc .cell{position:relative;width:34px;height:68px;flex:none;border:3px solid #9fd4ff;border-radius:7px;overflow:hidden;background:rgba(0,0,0,.35)}
 .bc .cell:before{content:'';position:absolute;left:9px;top:-1px;width:10px;height:3px;background:#9fd4ff}
 .bc .lv{position:absolute;left:0;right:0;bottom:0;transition:height 1s,background 1s}
@@ -232,11 +232,11 @@ class BiwaireMaisonCard extends HTMLElement {
     d.pv = find(/solaire|solar|pv_power|photovolt|production/, /prev|forecast|solcast|estim|jour|day|total|energy/);
     d.grid = find(/r[ée]seau|grid|linky|compteur|import/, /export|injection|total|energy/);
     d.weather = ids.find(id => id.startsWith('weather.'));
-    ids.filter(id => /_pile_average$/.test(id)).slice(0, 6).forEach((lv, i) => {
+    ids.filter(id => /_pile_average$/.test(id)).slice(0, 8).forEach((lv, i) => {
       const p = lv.replace(/_pile_average$/, ''), pwr = ids.find(x => x.startsWith(p) && /ac_input_and_output|bat_in_out|_power$/.test(x) && pw(x));
       d.bats.push({ name: (S[lv].attributes.friendly_name || 'Batterie ' + (i + 1)).replace(/\s*(pile )?average.*$/i, '').trim() || 'Batterie ' + (i + 1), level: lv, power: pwr });
     });
-    if (!d.bats.length) ids.filter(id => /_electric_level$/.test(id)).slice(0, 6).forEach((lv, i) => {
+    if (!d.bats.length) ids.filter(id => /_electric_level$/.test(id)).slice(0, 8).forEach((lv, i) => {
       const p = lv.replace(/_electric_level$/, '');
       d.bats.push({ name: S[lv].attributes.friendly_name ? S[lv].attributes.friendly_name.replace(/\s*electric level.*$/i, '') : 'Batterie ' + (i + 1), level: lv,
         power_in: ids.find(x => x === p + '_output_pack_power'), power_out: ids.find(x => x === p + '_pack_input_power'), temperature: ids.find(x => x === p + '_hyper_tmp') });
@@ -244,7 +244,7 @@ class BiwaireMaisonCard extends HTMLElement {
     return (this._det = d);
   }
   _ent(k) { const e = (this._c.entities || {})[k]; if (e) return e; if (k === 'pv' || k === 'grid') return this._detect()[k]; return null; }
-  _bats() { const b = (this._c.batteries || []).filter(x => x && (x.level || x.power || x.power_in || x.power_out)); return (b.length ? b : this._detect().bats).slice(0, 6); }
+  _bats() { const b = (this._c.batteries || []).filter(x => x && (x.level || x.power || x.power_in || x.power_out)); return (b.length ? b : this._detect().bats).slice(0, 8); }
   _batP(i) {
     const b = this._bats()[i]; if (!b) return null;
     let p = (b.power_in || b.power_out) ? (this._num(b.power_in) || 0) - (this._num(b.power_out) || 0) : this._num(b.power);
@@ -482,7 +482,7 @@ class BiwaireMaisonCard extends HTMLElement {
         h += R(es(b.name || 'Batterie ' + (i + 1)), l == null ? '—' : Math.round(l) + ' %', b.level, (Math.abs(p) <= 10 ? 'repos' : (p > 0 ? '▼ ' : '▲ ') + fw(Math.abs(p))) + (t != null ? ' · ' + fT(t, 0) : '')); });
       if (D.kwh != null) h += R('Énergie stockée', fK(D.kwh));
       if (D.kwh != null && D.dis > 20) h += R('Autonomie à ce rythme', (() => { const m = Math.round(D.kwh * 1000 / D.dis * 60); return m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min'; })());
-      if (!D.bats.length) h += '<div class="no">Aucune batterie trouvée : éditeur, rubriques « Batterie 1 » à « Batterie 6 ».</div>';
+      if (!D.bats.length) h += '<div class="no">Aucune batterie trouvée : éditeur, rubriques « Batterie 1 » à « Batterie 8 ».</div>';
       return [h];
     }
     if (k === 'ext') {
@@ -638,7 +638,7 @@ const SCHEMA = [
     { name: 'v_entities', selector: { entity: { multiple: true } } }] },
   { type: 'expandable', name: 'solcast', title: 'Prévisions Solcast', icon: 'mdi:weather-sunny', schema: [{ type: 'grid', name: '', schema: [{ name: 'today', selector: SENSOR }, { name: 'tomorrow', selector: SENSOR }] }] },
   { type: 'expandable', name: 'temperatures', title: 'Températures', icon: 'mdi:thermometer', schema: [{ type: 'grid', name: '', schema: [{ name: 'outdoor', selector: SENSOR }, { name: 'house', selector: { entity: { domain: ['sensor', 'climate'] } } }, { name: 'living', selector: SENSOR }, { name: 'bedroom', selector: SENSOR }] }] },
-  { type: 'expandable', name: '', flatten: true, title: 'Batteries (6 maximum, vides = détection automatique)', icon: 'mdi:battery-charging', schema: [1, 2, 3, 4, 5, 6].map(bat) },
+  { type: 'expandable', name: '', flatten: true, title: 'Batteries (8 maximum, vides = détection automatique)', icon: 'mdi:battery-charging', schema: [1, 2, 3, 4, 5, 6, 7, 8].map(bat) },
   { type: 'expandable', name: 'water_heater', title: 'Chauffe-eau / ECS (tuile en option)', icon: 'mdi:water-boiler', schema: [
     { type: 'grid', name: '', schema: [{ name: 'wh_name', selector: { text: {} } }, { name: 'wh_power', selector: SENSOR }] },
     { name: 'wh_temp', selector: { entity: { domain: ['sensor', 'water_heater', 'climate'] } } }, { name: 'wh_entities', selector: { entity: { multiple: true } } }] },
@@ -665,7 +665,7 @@ const ids = l => (l || []).map(e => typeof e === 'string' ? e : e && e.entity).f
 const keep = (old, l) => { const o = (old || []).filter(e => e && typeof e === 'object'); return (l || []).filter(Boolean).map(id => o.find(e => e.entity === id) || id); };
 function toForm(c) {
   const d = Object.assign({}, c); d.fullscreen_button = c.fullscreen_button !== false; d.effects = c.effects !== false; d.brand = c.brand || 'zendure'; d.brand_text = c.brand_text || ''; d.scene = c.scene || 'auto';
-  (c.batteries || []).slice(0, 6).forEach((b, i) => { d['bat' + (i + 1)] = Object.assign({}, b); }); delete d.batteries;
+  (c.batteries || []).slice(0, 8).forEach((b, i) => { d['bat' + (i + 1)] = Object.assign({}, b); }); delete d.batteries;
   const hp = c.heating || {}; d.heating = { hp_name: hp.name || '', hp_entity: (Array.isArray(hp.entity) ? hp.entity : hp.entity ? [hp.entity] : []), hp_power: hp.power || '', hp_temp: hp.temperature || '', hp_entities: ids(hp.entities) };
   const w = c.water_heater || {}; d.water_heater = { wh_name: w.name || '', wh_power: w.power || '', wh_temp: w.temperature || '', wh_entities: ids(w.entities) };
   const si = c.solar_info || {}; d.solar_info = { si_today: si.today || '', si_month: si.month || '', si_year: si.year || '', si_total: si.total || '', si_savings: si.savings || '', si_price: si.price, si_entities: ids(si.entities) };
@@ -678,7 +678,7 @@ function fromForm(d, type, prev) {
   const c = { type }, bats = []; prev = prev || {};
   Object.keys(d).forEach(k => {
     if (k === 'type') return;
-    if (/^bat[1-6]$/.test(k)) { const b = clean(d[k]); if (b) bats[+k.slice(3) - 1] = b; return; }
+    if (/^bat[1-8]$/.test(k)) { const b = clean(d[k]); if (b) bats[+k.slice(3) - 1] = b; return; }
     if (k === 'fullscreen_button' || k === 'effects') { if (d[k] === false) c[k] = false; return; }
     if (k === 'brand') { if (d[k] && d[k] !== 'zendure') c.brand = d[k]; return; }
     if (k === 'scene') { if (d[k] && d[k] !== 'auto') c.scene = d[k]; return; }
@@ -729,5 +729,5 @@ class BiwaireMaisonCardEditor extends HTMLElement {
 }
 customElements.define('biwaire-maison-card-editor', BiwaireMaisonCardEditor);
 window.customCards = window.customCards || [];
-window.customCards.push({ type: 'biwaire-maison-card', name: 'Biwaire Maison Card', description: 'La maison en photo selon la météo et l\'heure, flux d\'énergie animés, tuiles Solaire, Maison, Batteries, Réseau, Voiture, ECS, chauffage et jusqu\'à 6 batteries.', preview: false });
+window.customCards.push({ type: 'biwaire-maison-card', name: 'Biwaire Maison Card', description: 'La maison en photo selon la météo et l\'heure, flux d\'énergie animés, tuiles Solaire, Maison, Batteries, Réseau, Voiture, ECS, chauffage et jusqu\'à 8 batteries.', preview: false });
 console.info('%c BIWAIRE-MAISON-CARD %c ' + VERSION + ' ', 'background:#f59e0b;color:#000;font-weight:700', 'background:#1a2436;color:#fff');
