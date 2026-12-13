@@ -1,6 +1,6 @@
 # Biwaire Maison Card
 
-La maison en photo dans Home Assistant : **la photo change avec la météo et l'heure**, les **flux d'énergie sont animés** sur la maison avec leur puissance, les **tuiles du haut** ouvrent leur panneau d'infos comme sur la carte Eco, et **jusqu'à 6 batteries** sont affichées en bas.
+La maison en photo dans Home Assistant : **la photo change avec la météo et l'heure**, les **flux d'énergie sont animés** sur la maison avec leur puissance, les **tuiles du haut** ouvrent leur panneau d'infos comme sur la carte Eco, et **jusqu'à 8 batteries** sont affichées en bas.
 
 Création : **Biwaire**
 
@@ -9,10 +9,12 @@ Création : **Biwaire**
 
 ## Installation
 
-### Avec HACS
-1. HACS → menu ⋮ → **Dépôts personnalisés**
+### Avec le Marketplace (Home Assistant 2026.11 et plus)
+1. Paramètres → **Marketplace** → **Ajouter depuis un lien**
 2. Adresse : `https://github.com/Biwaire/Biwaire-maison-card` · Type : **Tableau de bord**
-3. Installez **Biwaire Maison Card**, puis rechargez la page (Ctrl + F5).
+3. Installez **Biwaire Maison Card**, puis videz le cache (Ctrl + F5 ou rechargez l'application).
+
+> Home Assistant 2026.10 ou plus ancien : HACS → ⋮ → Dépôts personnalisés, même adresse.
 
 ### À la main
 1. Copiez `dist/biwaire-maison-card.js` dans `/config/www/`
@@ -57,7 +59,7 @@ Solaire, Maison, Batteries, Extérieur, Réseau, Voiture (si renseignée), **ECS
 
 ## Les batteries
 
-Jusqu'à **6 batteries** en bas : niveau, charge ▼ / décharge ▲ en couleur, température. Zendure et Izypower / Isypower sont détectées automatiquement, sinon renseignez-les dans « Batterie 1 » à « Batterie 6 » (un capteur de puissance, ou deux : charge et décharge).
+Jusqu'à **8 batteries** en bas : niveau, charge ▼ / décharge ▲ en couleur, température. Zendure et Izypower / Isypower sont détectées automatiquement, sinon renseignez-les dans « Batterie 1 » à « Batterie 8 » (un capteur de puissance, ou deux : charge et décharge).
 
 ## Véhicule dans le garage
 

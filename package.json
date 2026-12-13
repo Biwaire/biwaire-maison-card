@@ -1,7 +1,7 @@
 {
   "name": "biwaire-maison-card",
-  "version": "1.0.0",
-  "description": "Carte Home Assistant : la maison en photo selon la météo et l'heure, flux d'énergie animés, tuiles et jusqu'à 6 batteries.",
+  "version": "1.1.0",
+  "description": "Carte Home Assistant : la maison en photo selon la météo et l'heure, flux d'énergie animés, tuiles et jusqu'à 8 batteries.",
   "license": "CC-BY-NC-SA-4.0",
   "scripts": { "build": "node tools/build.mjs" }
 }
