@@ -36,6 +36,7 @@ const FLOWS = {
 // ── icônes ──
 const SV = (b, s = '#7fc4ff') => '<svg viewBox="0 0 48 48" fill="none" stroke="' + s + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + b + '</svg>';
 const IC = {
+  cam: SV('<rect x="5" y="14" width="28" height="20" rx="4"/><path d="M33 21l10-6v18l-10-6z"/><circle cx="19" cy="24" r="4.5"/>'),
   pool: SV('<path d="M6 34c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3 4-3 6-3" stroke="#5fd0ff"/><path d="M6 41c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3 4-3 6-3" stroke="#5fd0ff"/><path d="M16 30V11a4 4 0 0 1 8 0M30 30V11a4 4 0 0 1 8 0M16 17h14M16 24h14"/>'),
   sol: SV('<circle cx="24" cy="24" r="8" fill="#ffd23f" stroke="#ffd23f"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.5 10.5l4.2 4.2M33.3 33.3l4.2 4.2M10.5 37.5l4.2-4.2M33.3 14.7l4.2-4.2" stroke="#ffd23f"/>'),
   home: SV('<path d="M7 23 24 9l17 14"/><path d="M12 20v19h24V20" fill="#13305e"/><rect x="20" y="28" width="8" height="11" fill="#7fc4ff" stroke="none"/>'),
@@ -134,6 +135,8 @@ svg.flows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;o
 #pop{position:absolute;top:142px;width:580px;box-sizing:border-box;padding:12px 16px 10px;z-index:60;color:#e8f4ff;max-height:740px;overflow:auto;
  background:linear-gradient(165deg,rgba(14,36,76,.97),rgba(6,16,36,.98));border:1.5px solid rgba(110,215,255,.8);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 18px rgba(50,170,255,.45)}
 #pop .hd{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800;margin-bottom:6px}#pop .hd svg{width:36px;height:36px;flex:none}#pop .hd small{font-size:15px;font-weight:600;color:#9fd4ff}
+#pop .cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:6px 0}#pop .cam{position:relative;cursor:pointer;border-radius:10px;overflow:hidden;background:#06101f;aspect-ratio:16/9;border:1px solid rgba(127,196,255,.3)}#pop .cam img{width:100%;height:100%;object-fit:cover;display:block}#pop .cam span{position:absolute;left:0;right:0;bottom:0;padding:4px 10px;font-size:15px;font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.75))}#pop .cam .no{padding:30px 10px;text-align:center}
+#kpi.n10 .kp{padding:8px 5px;gap:4px}#kpi.n10 .kp svg{width:28px;height:28px}#kpi.n10 .kp b{font-size:23px}#kpi.n10 .kp small{font-size:14px}#kpi.n10 .kp span{font-size:12px}
 #pop .x{margin-left:auto;font-size:30px;line-height:1;cursor:pointer;padding:2px 8px;color:#9fd4ff}
 #pop .sum{display:flex;gap:10px;margin:4px 0 8px}#pop .sum div{flex:1;background:rgba(40,110,190,.2);border-radius:10px;padding:6px 10px;font-size:15px;color:#a9cdee}#pop .sum div[data-id]{cursor:pointer}#pop .sum b{display:block;font-size:25px;color:#fff}
 #pop .set{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0 10px}#pop .set b{font-size:40px;min-width:150px;text-align:center}#pop .set small{display:block;font-size:13px;color:#9fd4ff;font-weight:600}
@@ -566,10 +569,12 @@ class BiwaireMaisonCard extends HTMLElement {
     if (wh.power || wh.temperature) K.push('ecs');
     if (hp.entity || hp.power || hp.temperature) K.push('pac');
     if (xcHas(c.pool)) K.push('pool');
+    if (this._cams().length) K.push('cam');
     const ord = Array.isArray(c.tile_order) && c.tile_order.length ? c.tile_order : this._ordLoad();
     if (ord && ord.length) { const ix = k => { const i = ord.indexOf(k); return i < 0 ? 99 + K.indexOf(k) : i; }; K.sort((a, b) => ix(a) - ix(b)); }
     return K;
   }
+  _cams() { return (Array.isArray(this._c.cameras) ? this._c.cameras : []).map(x => typeof x === 'string' ? { entity: x } : x).filter(x => x && x.entity); }
   _ordKey() { return 'biwaire-maison-card-ordre-' + ((this._c && this._c.title) || location.pathname); }
   _ordLoad() { try { return JSON.parse(localStorage.getItem(this._ordKey()) || 'null'); } catch (e) { return null; } }
   _ordSave(o) { try { localStorage.setItem(this._ordKey(), JSON.stringify(o)); } catch (e) { } }
@@ -610,6 +615,8 @@ class BiwaireMaisonCard extends HTMLElement {
         if (D.gOver) { r.col = '#ff4d4d'; r.s = '⚠ Dépassement · ' + (D.grid / 1000).toFixed(1).replace('.', ',') + ' / ' + (D.gLim / 1000).toLocaleString('fr-FR') + ' kW'; r.cls = 'alarm'; }
         else if (D.gNear) { r.col = '#ffb547'; r.s = 'Proche du seuil · ' + Math.round(D.grid / D.gLim * 100) + ' %'; r.cls = 'near'; }
         return r; }
+      case 'cam': { const L = this._cams(), ok = L.filter(x => { const s = this._st(x.entity); return s && s.state !== 'unavailable'; }).length;
+        return { n: 'Caméras', ic: IC.cam, v: String(L.length), col: ok === L.length ? '#7fe3ff' : '#ffb547', s: ok === L.length ? L.map(x => x.name || this._name(x.entity)).join(', ') : (L.length - ok) + ' indisponible' + (L.length - ok > 1 ? 's' : '') }; }
       case 'pool': { const P = c.pool || {}, se = P.state_entity && this._st(P.state_entity); let tm = null;
         xcSections(P).forEach(sc => sc.controls.forEach(x => { const t = /^timer\./.test(x.entity) && this._st(x.entity); if (t && t.state === 'active') tm = xcTimer(t); }));
         const sl = (xcSections(P).find(sc => sc.slots.length) || {}).slots, st0 = sl && sl[0] ? [sl[0].start, sl[0].end].map(x => { const v = x && this._st(x); return v ? String(v.state).slice(-8, -3) : '?'; }) : null;
@@ -783,6 +790,13 @@ class BiwaireMaisonCard extends HTMLElement {
       return [h, hp, 'Chauffage → Autres entités : température extérieure de la PAC, consommation du jour, COP…'];
     }
     if (k === 'pool') return [xcHtml(this._h, c.pool, this._xp)];
+    if (k === 'cam') {
+      const t = Math.floor(Date.now() / 10000), H = this._h;
+      h = '<div class="cams">' + this._cams().map(x => { const s = this._st(x.entity), pic = s && s.attributes && s.attributes.entity_picture, nm = es(x.name || this._name(x.entity));
+        const url = pic ? (H.hassUrl ? H.hassUrl(pic) : pic) + (pic.indexOf('?') >= 0 ? '&' : '?') + 't=' + t : '';
+        return '<div class="cam" data-id="' + es(x.entity) + '">' + (url ? '<img src="' + es(url) + '" alt="">' : '<div class="no">' + (s ? 'Pas d\'image' : 'Entité introuvable') + '</div>') + '<span>' + nm + '</span></div>'; }).join('') + '</div>';
+      return [h + '<div class="no">Image rafraîchie toutes les 10 s · touche une caméra pour le direct</div>'];
+    }
     return [''];
   }
   _xpOf(k) { const c = this._c; return k === 'bat' ? c.battery_panel : k === 'ev' ? c.charger : k === 'ecs' ? c.water_heater : k === 'pool' ? c.pool : null; }
@@ -791,7 +805,7 @@ class BiwaireMaisonCard extends HTMLElement {
     this._xp = this._xp || {}; const D = this._D, K = this._kinds(), ti = this._tileVal(k, D), [body, cfg, hint] = this._popBody(k, D);
     const zid = k === 'pac' && this._zones().length > 1 ? this._zone() : null;
     let h = '<div class="hd">' + (ti.ic || '') + es(ti.n) + (k === 'bat' && brandName(this._c) ? ' ' + es(brandName(this._c)) : '') + (zid ? ' <small>· ' + es(this._name(zid)) + '</small>' : '') + '<span class="x" data-x="1">×</span></div>' + body;
-    const L = k === 'pool' ? [] : this._list(cfg); L.forEach(x => { h += this._row(es(x.name || this._name(x.entity)), es(this._fmt(x.entity)), x.entity); });
+    const L = k === 'pool' || k === 'cam' ? [] : this._list(cfg); L.forEach(x => { h += this._row(es(x.name || this._name(x.entity)), es(this._fmt(x.entity)), x.entity); });
     if (!L.length && hint && !xcHas(cfg)) h += '<div class="no">Ajoutez d\'autres entités dans l\'éditeur (' + hint + ')</div>';
     const fo = this.shadowRoot.activeElement; if (this._ph !== h && !(fo && fo.classList && fo.classList.contains('xc-tm'))) { P.innerHTML = h; this._ph = h; }
     const i = K.indexOf(k), n = K.length, cw = (W0 - 28 - (n - 1) * 10) / n, right = 14 + (i < 0 ? n - 1 : i) * (cw + 10) + cw;
@@ -836,6 +850,7 @@ const SENSOR = { entity: { domain: 'sensor' } };
 const EUR = { number: { min: 0, max: 5, step: 0.0001, mode: 'box', unit_of_measurement: '€/kWh' } };
 const PHOTOS = ['jour', 'nuageux', 'coucher', 'pluie', 'orage', 'neige', 'brouillard', 'nuit_lune', 'nuit_claire', 'nuit_nuageuse', 'nuit_pluie', 'nuit_neige', 'nuit_orage', 'nuit_brouillard'];
 const LBL = {
+  cam_list: 'Caméras', 
   gi_limit: 'Puissance souscrite (kW, 0 = pas d\'alerte)', gi_alert: 'Prévenir à partir de (% de la puissance souscrite)', gi_sound: 'Alerte sonore en cas de dépassement',
   brand: 'Marque des batteries', brand_text: 'Marque (texte libre)',
   pv: 'Production solaire (W)', grid: 'Réseau (W, positif = achat)', house: 'Consommation maison (W, facultatif)', house_t: 'Maison (température intérieure)', house_energy: 'Consommation maison du jour (kWh)',
@@ -854,6 +869,7 @@ const LBL = {
 };
 PHOTOS.forEach(k => { LBL['img_' + k] = 'Photo « ' + SCENES[k].t + ' »'; });
 const HELP = {
+  cam_list: 'Une tuile Caméras apparaît : images rafraîchies toutes les 10 s, un appui ouvre le direct. Pour changer le nom affiché : name dans le YAML.',
   gi_limit: 'De 3 à 22 kW. Au-delà, la tuile Réseau clignote en rouge et chaque dépassement est retenu.', gi_alert: 'Ex. 90 % : la tuile passe en orange avant de dépasser.', gi_sound: 'Bip à l\'entrée en dépassement puis toutes les 30 s, sur l\'appareil où la carte est ouverte.',
   brand: 'Le nom écrit au-dessus des batteries. « Autre » : écrivez la vôtre ci-dessous (ou rien).',
   pv: 'Ex. : sensor.…_production_solaire · sensor.…_pv_power', grid: 'Positif = achat au réseau. Ex. : sensor.…_total_active_power · sensor.…_grid_power',
@@ -915,6 +931,7 @@ const SCHEMA = [
     { name: 'gi_sound', selector: { boolean: {} } }] },
   { type: 'expandable', name: 'tariffs', title: 'Tarifs et heures creuses', icon: 'mdi:currency-eur', schema: [{ type: 'grid', name: '', schema: [{ name: 'hp', selector: EUR }, { name: 'hc', selector: EUR },
     { name: 'hc_start', selector: { number: { min: 0, max: 23, step: 1, mode: 'box' } } }, { name: 'hc_end', selector: { number: { min: 0, max: 23, step: 1, mode: 'box' } } }] }, { name: 'hc_ranges', selector: { text: {} } }] },
+  { type: 'expandable', name: 'cam_box', title: 'Caméras (tuile en option)', icon: 'mdi:cctv', schema: [{ name: 'cam_list', selector: { entity: { multiple: true, domain: 'camera' } } }] },
   { type: 'expandable', name: 'images', title: 'Vos propres photos (facultatif)', icon: 'mdi:image-multiple', schema: PHOTOS.map(k => ({ name: 'img_' + k, selector: { text: {} } })) },
   { type: 'expandable', name: '', flatten: true, title: 'Affichage et options', icon: 'mdi:tune', schema: [
     { name: 'pv_max', selector: { number: { min: 100, max: 40000, step: 100, mode: 'box', unit_of_measurement: 'W' } } },
@@ -932,13 +949,15 @@ function toForm(c) {
   const gi = c.grid_info || {}; d.grid_info = { gi_limit: gi.limit != null ? +gi.limit : 0, gi_alert: gi.alert != null ? +gi.alert : 90, gi_sound: gi.sound !== false, gi_day: gi.day || '', gi_hp: gi.hp || '', gi_hc: gi.hc || '', gi_cost: gi.cost || '', gi_export: gi.export || '', gi_period: gi.period || '', gi_entities: ids(gi.entities) };
   const v = c.vehicle || {}; d.vehicle = { v_show: v.show !== false, v_image: v.image || '', v_size: v.size != null ? v.size : 100, v_x: v.x || 0, v_y: v.y || 0, v_flip: !!v.flip, v_entities: ids(v.entities) };
   const tp = Object.assign({}, c.temperatures || {}); if ('house' in tp) { tp.house_t = tp.house; delete tp.house; } d.temperatures = tp;
+  d.cam_box = { cam_list: ids(c.cameras) }; delete d.cameras;
   const im = c.images || {}; d.images = {}; PHOTOS.forEach(k => { d.images['img_' + k] = im[k] || ''; });
   return d;
 }
 function fromForm(d, type, prev) {
   const c = { type }, bats = []; prev = prev || {};
   Object.keys(d).forEach(k => {
-    if (k === 'type' || k === 'charger' || k === 'pool' || k === 'battery_panel') return;
+    if (k === 'type' || k === 'charger' || k === 'pool' || k === 'battery_panel' || k === 'cameras') return;
+    if (k === 'cam_box') { const e = keep(prev.cameras, (d[k] || {}).cam_list); if (e.length) c.cameras = e; return; }
     if (/^bat[1-8]$/.test(k)) { const b = clean(d[k]); if (b) bats[+k.slice(3) - 1] = b; return; }
     if (k === 'fullscreen_button' || k === 'effects') { if (d[k] === false) c[k] = false; return; }
     if (k === 'brand') { if (d[k] && d[k] !== 'zendure') c.brand = d[k]; return; }
@@ -1002,7 +1021,7 @@ const XCE_OPT = ["state_entity", "unit", "step", "voltage", "min", "max", "prese
 function xceIn(v, kind) {
   v = v || {}; const head = {}, M = { head, sections: [], cars: (Array.isArray(v.cars) ? v.cars : []).map((c) => Object.assign({}, c)) };
   ["name", "status_entity", "power_entity", "state_entity"].forEach((k) => { if (v[k]) head[k] = v[k]; });
-  if (kind === "charger") { head.info = (Array.isArray(v.info) ? v.info : []).map((x) => (typeof x === "string" ? x : x.entity)).filter(Boolean); M.status_map = v.status_map; M.charging_min = v.charging_min; }
+  if (kind === "charger") { head.info = (Array.isArray(v.info) ? v.info : []).map((x) => (typeof x === "string" ? x : x.entity)).filter(Boolean); M.infoOld = (Array.isArray(v.info) ? v.info : []).filter((x) => x && typeof x === "object"); M.status_map = v.status_map; M.charging_min = v.charging_min; }
   const ctl = (a) => (Array.isArray(a) ? a : []).map((x) => (typeof x === "string" ? { entity: x } : Object.assign({}, x)));
   if (Array.isArray(v.controls) && v.controls.length) M.sections.push({ title: "", toggle: "", controls: ctl(v.controls), slots: [] });
   (Array.isArray(v.sections) ? v.sections : []).forEach((s) => M.sections.push({ title: s.title || "", toggle: s.toggle || "", controls: ctl(s.controls), slots: (Array.isArray(s.slots) ? s.slots : []).map((x) => Object.assign({}, x)) }));
@@ -1013,7 +1032,7 @@ function xceOut(M, kind) {
   const o = Object.assign({}, M.keep || {}), h = M.head || {};
   ["name", "status_entity", "power_entity", "state_entity"].forEach((k) => { if (h[k]) o[k] = h[k]; });
   if (kind === "charger") {
-    if (Array.isArray(h.info) && h.info.length) o.info = h.info.map((e) => ({ entity: e }));
+    if (Array.isArray(h.info) && h.info.length) o.info = h.info.map((e) => Object.assign({ entity: e }, (M.infoOld || []).find((x) => x.entity === e) || {}));
     if (M.status_map) o.status_map = M.status_map; if (M.charging_min) o.charging_min = M.charging_min;
   }
   const clean = (x) => { const r = {}; Object.keys(x).forEach((k) => { const v = x[k]; if (v === "" || v == null || v === false || (Array.isArray(v) && !v.length)) return; r[k] = v; }); return r; };

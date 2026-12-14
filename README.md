@@ -53,7 +53,7 @@ Un flux sous 10 W disparaît.
 
 ## Les tuiles
 
-**Changer l'ordre** : appui long sur une tuile du haut, puis glisse-la à gauche ou à droite. Les tuiles restent alignées et l'ordre est retenu sur l'appareil. Pour imposer un ordre partout : `tile_order: [sol, bat, grd, hou, ext, ev, ecs, pac, pool]` · pour bloquer : `move_tiles: false`.
+**Changer l'ordre** : appui long sur une tuile du haut, puis glisse-la à gauche ou à droite. Les tuiles restent alignées et l'ordre est retenu sur l'appareil. Pour imposer un ordre partout : `tile_order: [sol, bat, grd, hou, ext, ev, ecs, pac, pool, cam]` · pour bloquer : `move_tiles: false`.
 
 Solaire, Maison, Batteries, Extérieur, Réseau, Voiture ou **Borne** (si renseignée), **ECS**, **Chauffage / PAC** et **Piscine** (en option, une ou plusieurs zones). Toucher une tuile (ou une pastille sur la photo) ouvre son panneau : détails, prévisions Solcast, HP / HC, consigne, mode et préréglage du chauffage…
 
@@ -171,6 +171,17 @@ pool:
           name: Durée
         - entity: timer.xxx_piscine
           name: Temps restant
+```
+
+## Caméras
+
+Dans l'éditeur, rubrique **Caméras** : choisis tes caméras. Une tuile **Caméras** apparaît en haut ; elle ouvre les images de toutes tes caméras, rafraîchies toutes les 10 s. Un appui sur une image ouvre le direct.
+
+```yaml
+cameras:
+  - entity: camera.xxx_piscine
+    name: Piscine
+  - camera.xxx_allee
 ```
 
 ## Puissance souscrite et dépassements
