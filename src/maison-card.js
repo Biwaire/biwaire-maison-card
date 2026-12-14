@@ -36,6 +36,7 @@ const FLOWS = {
 // ── icônes ──
 const SV = (b, s = '#7fc4ff') => '<svg viewBox="0 0 48 48" fill="none" stroke="' + s + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + b + '</svg>';
 const IC = {
+  pool: SV('<path d="M6 34c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3 4-3 6-3" stroke="#5fd0ff"/><path d="M6 41c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3 4-3 6-3" stroke="#5fd0ff"/><path d="M16 30V11a4 4 0 0 1 8 0M30 30V11a4 4 0 0 1 8 0M16 17h14M16 24h14"/>'),
   sol: SV('<circle cx="24" cy="24" r="8" fill="#ffd23f" stroke="#ffd23f"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.5 10.5l4.2 4.2M33.3 33.3l4.2 4.2M10.5 37.5l4.2-4.2M33.3 14.7l4.2-4.2" stroke="#ffd23f"/>'),
   home: SV('<path d="M7 23 24 9l17 14"/><path d="M12 20v19h24V20" fill="#13305e"/><rect x="20" y="28" width="8" height="11" fill="#7fc4ff" stroke="none"/>'),
   bat: SV('<rect x="8" y="14" width="30" height="20" rx="4" fill="#13305e"/><path d="M41 21v6"/><rect x="12" y="18" width="14" height="12" rx="2" fill="#4ade80" stroke="none"/>'),
@@ -105,7 +106,8 @@ svg.flows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;o
 .nd.home{width:66px;height:66px;margin:-33px 0 0 -33px;border-color:#9fe6ff}
 .pl{position:absolute;transform:translate(-50%,-50%);padding:4px 12px;border-radius:14px;font-weight:800;font-size:22px;white-space:nowrap;background:rgba(4,12,26,.8);border:2px solid currentColor;box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none;transition:opacity .8s}
 .pl.off{opacity:0}
-#kpi{position:absolute;left:14px;right:14px;top:12px;display:grid;gap:10px;grid-template-columns:repeat(var(--n,6),1fr)}
+#kpi{position:absolute;left:14px;right:14px;top:12px;display:grid;gap:10px;grid-template-columns:repeat(var(--n,6),1fr);touch-action:pan-y}
+.kp.drg{z-index:5;border-color:#ffd23f;box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 18px rgba(255,210,63,.6);transition:none}.kp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .kp{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;min-width:0;border-radius:18px;background:linear-gradient(165deg,rgba(14,36,76,.78),rgba(6,16,36,.82));border:1.5px solid rgba(110,215,255,.55);box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;color:#fff;font:inherit;text-align:left;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 .kp svg{width:44px;height:44px;flex:none}.kp>div{min-width:0}
 .kp small{display:block;font-size:18px;color:#9fd4ff;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -113,8 +115,10 @@ svg.flows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;o
 .kp span{display:block;font-size:15px;color:#cfe6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kp u{position:absolute;right:9px;bottom:5px;font-size:16px;color:#7fc4ff;text-decoration:none}
 .kp.sel{border-color:#ffd23f;box-shadow:0 0 16px rgba(255,210,63,.5)}
+.kp.alarm{border-color:#ff4d4d;animation:al 1s ease-in-out infinite}.kp.near{border-color:#ffb547;box-shadow:0 0 14px rgba(255,181,71,.45)}@keyframes al{50%{box-shadow:0 0 26px rgba(255,60,60,.95);background:linear-gradient(165deg,rgba(120,20,20,.85),rgba(60,8,8,.88))}}
 #kpi.n8 .kp{padding:9px 8px;gap:6px}#kpi.n8 .kp svg{width:34px;height:34px}#kpi.n8 .kp b{font-size:28px}#kpi.n8 .kp small{font-size:16px}#kpi.n8 .kp span{font-size:14px}
 #kpi.n7 .kp svg{width:38px;height:38px}#kpi.n7 .kp b{font-size:31px}
+#kpi.n9 .kp{padding:8px 6px;gap:5px}#kpi.n9 .kp svg{width:30px;height:30px}#kpi.n9 .kp b{font-size:25px}#kpi.n9 .kp small{font-size:15px}#kpi.n9 .kp span{font-size:13px}
 .kp.off .fl{opacity:.2}.kp.cool .fl{fill:#6fc8ff}.kp.run .fan{transform-origin:18px 24px;animation:sp 1.2s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 #bats{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:12px;pointer-events:none}
 .bc{pointer-events:auto;cursor:pointer;width:230px;display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:linear-gradient(165deg,rgba(14,36,76,.8),rgba(6,16,36,.86));border:1.5px solid rgba(110,215,255,.5);box-shadow:0 6px 18px rgba(0,0,0,.4);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
@@ -146,6 +150,160 @@ ha-card.mc.fs,ha-card.mc:fullscreen{position:fixed;inset:0;z-index:9999;width:10
 ha-card.mc.fs .wr,ha-card.mc:fullscreen .wr{width:min(100vw,calc(100vh * 16 / 9))}
 `;
 
+/* ── Commandes de la maison : chauffe-eau (scripts), borne, piscine ── (commun Energy Scene Card / Biwaire Maison Card) */
+const XC_MODE = { smart: "Intelligent", manual: "Manuel", hybrid: "Hybride", solar_only: "Solaire seul", solar_battery: "Solaire + batterie", solar_grid_battery: "Solaire + réseau + batterie", on: "Marche", off: "Arrêt" };
+const XC_EV = { 0: ["Débranchée", ""], unplugged: ["Débranchée", ""], 1: ["Branchée", "xc-pl"], plugged_standby: ["Branchée (veille)", "xc-pl"], 4: ["Prête", "xc-pl"], ready: ["Prête", "xc-pl"],
+  6: ["En charge", "xc-chg"], charging: ["En charge", "xc-chg"], 9: ["Branchée · en attente", "xc-pl"], preparing: ["Préparation", "xc-pl"] };
+const XC_PLUG = { plugged: "Branchée", unplugged: "Débranchée", plug_error: "Erreur de prise", on: "Branchée", off: "Débranchée", connected: "Branchée", disconnected: "Débranchée", true: "Branchée", false: "Débranchée" };
+const XC_PUSH = ["script", "scene", "button", "input_button"], XC_TOG = ["input_boolean", "switch", "light", "fan", "automation", "siren", "humidifier"];
+const XC_CSS = `
+.xc{font-size:1em;color:#e8f4ff}.xc *{box-sizing:border-box}
+.xc-st{display:flex;justify-content:center;margin:.1em 0 .6em}.xc-st span{display:inline-flex;align-items:center;gap:.5em;padding:.3em 1em;border-radius:999px;background:rgba(40,110,190,.25);font-weight:700}
+.xc-st i{width:.65em;height:.65em;border-radius:50%;background:#7b8794}.xc-st.xc-pl i{background:#38bdf8}.xc-st.xc-chg i{background:#4ade80;box-shadow:0 0 8px #4ade80}
+.xc-sec{margin:.2em 0 .7em}.xc-t{display:flex;align-items:center;justify-content:space-between;font-size:.72em;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9fd4ff;margin:.5em 0 .45em}
+.xc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:.5em}
+.xc-c{display:flex;align-items:center;gap:.7em;padding:.6em .8em;border-radius:12px;background:rgba(30,70,130,.35);border:1px solid rgba(127,227,255,.25);cursor:pointer;min-width:0;user-select:none;-webkit-user-select:none}
+.xc-c:active{filter:brightness(1.3)}.xc-c .xn{flex:1;min-width:0}.xc-c .xn b{display:block;font-size:.95em;line-height:1.2;overflow:hidden;text-overflow:ellipsis}.xc-c .xn small{display:block;font-size:.78em;color:#a9cdee;margin-top:.1em}
+.xc-c.xc-push{background:linear-gradient(160deg,rgba(60,90,160,.55),rgba(25,45,95,.6))}.xc-c.xc-push .xi{font-size:1.2em;width:1.8em;height:1.8em;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#26406f;flex:none}
+.xc-c.xc-act{border-color:#ffb547;box-shadow:0 0 10px rgba(255,170,60,.35)}.xc-c.xc-act .xi{background:#e0761a}.xc-c.xc-ro{cursor:default}
+.xc-sw{flex:none;width:2.6em;height:1.45em;border-radius:999px;background:#3a4656;position:relative;transition:background .2s}.xc-sw:after{content:"";position:absolute;top:.15em;left:.15em;width:1.15em;height:1.15em;border-radius:50%;background:#cfd8e3;transition:left .2s}
+.xc-c.xc-on .xc-sw{background:#e0761a}.xc-c.xc-on .xc-sw:after{left:1.3em;background:#fff}.xc-dot{flex:none;width:.7em;height:.7em;border-radius:50%;background:#5a6472}.xc-c.xc-on .xc-dot{background:#4ade80;box-shadow:0 0 8px #4ade80}
+.xc-n{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.6em;padding:.55em .8em;border-radius:12px;background:rgba(30,70,130,.35);border:1px solid rgba(127,227,255,.25)}
+.xc-n .xn{flex:1;min-width:0}.xc-n .xn b{display:block;font-size:.95em}.xc-n .xn small{font-size:.78em;color:#a9cdee}.xc-n .xv{font-size:1.45em;font-weight:800;min-width:3.6em;text-align:center;white-space:nowrap}.xc-n .xv small{display:block;font-size:.5em;color:#a9cdee;font-weight:600}
+.xc-bt{all:unset;cursor:pointer;flex:none;width:2.3em;height:2em;border-radius:10px;background:#26406f;color:#fff;font-weight:800;font-size:1.2em;text-align:center;line-height:2em}.xc-bt:active{filter:brightness(1.35)}
+.xc-ch{grid-column:1/-1}.xc-pre{flex-basis:100%;display:flex;gap:.4em;margin-top:.1em}.xc-pre .xc-o{flex:0 1 auto}.xc-ch .xn b{font-size:.85em;color:#9fd4ff;font-weight:700}.xc-ch .xc-row{display:flex;flex-wrap:wrap;gap:.4em;margin-top:.35em}
+.xc-o{all:unset;cursor:pointer;flex:1 1 auto;text-align:center;padding:.5em .8em;border-radius:10px;background:#26406f;font-weight:700;font-size:.9em}.xc-o.xc-on{background:#0ea5e9;box-shadow:0 0 10px rgba(14,165,233,.45)}
+.xc-sl{display:flex;align-items:center;gap:.5em;margin-top:.4em}.xc-sl span{width:3.6em;color:#a9cdee;font-size:.9em}.xc-sl input{flex:1;min-width:0;padding:.45em;border-radius:8px;border:1px solid rgba(127,227,255,.35);background:#13244a;color:#fff;font:inherit;color-scheme:dark}
+.xc-pt{all:unset;cursor:pointer;padding:.3em .9em;border-radius:999px;background:#26406f;font-size:1.25em;letter-spacing:0;text-transform:none;font-weight:700;color:#fff}.xc-pt.xc-on{background:#e0761a}
+.xc-i{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:.5em;margin:.2em 0 .6em}.xc-i div{background:rgba(30,70,130,.35);border-radius:10px;padding:.45em .5em;text-align:center;cursor:pointer}.xc-i b{display:block;font-size:1.15em}.xc-i small{font-size:.75em;color:#a9cdee}
+.xc-car{background:rgba(30,70,130,.35);border-radius:12px;padding:.6em .8em;margin-top:.45em;cursor:pointer}.xc-car .xc-h{display:flex;justify-content:space-between;font-weight:800}.xc-car .xc-bar{height:.45em;border-radius:4px;background:#3a4656;margin:.4em 0 .3em;overflow:hidden}.xc-car .xc-bar b{display:block;height:100%;background:#4ade80;border-radius:4px}
+.xc-car .xc-l{display:flex;flex-wrap:wrap;gap:.2em .9em;font-size:.82em;color:#a9cdee}.xc-car .xc-l .xc-hl{color:#4ade80;font-weight:700}
+.xc-no{font-size:.85em;color:#9fc0de;padding:.4em 0}`;
+const xcEsc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const xcOk = (s) => s && s.state !== "unavailable" && s.state !== "unknown";
+const xcFmt = (H, id) => { const s = H.states[id]; if (!s) return "introuvable"; if (s.state === "unavailable") return "indisponible"; if (s.state === "unknown") return "—";
+  try { if (H.formatEntityState) return H.formatEntityState(s); } catch (e) {} const n = Number(s.state);
+  if (s.state !== "" && isFinite(n)) return (Math.abs(n) >= 100 || Number.isInteger(n) ? Math.round(n) : Math.round(n * 10) / 10).toLocaleString("fr-FR") + (s.attributes.unit_of_measurement ? " " + s.attributes.unit_of_measurement : "");
+  return s.state === "on" ? "activé" : s.state === "off" ? "désactivé" : s.state; };
+const xcNum = (H, id) => { const s = id && H.states[id]; if (!xcOk(s) || s.state === "") return NaN; return Number(s.state); };
+const xcName = (H, x) => x.name || (H.states[x.entity] && H.states[x.entity].attributes.friendly_name) || x.entity;
+const xcList = (a) => (Array.isArray(a) ? a : []).map((x) => (typeof x === "string" ? { entity: x } : x)).filter((x) => x && x.entity);
+/* un panneau = { sections: [{ title, toggle, controls, slots }], status_entity, info, cars } ; water_heater.controls / pool.controls seuls marchent aussi */
+function xcSections(P) {
+  if (!P) return [];
+  const S = (Array.isArray(P.sections) ? P.sections : []).map((s) => ({ title: s.title || "", toggle: s.toggle || null, controls: xcList(s.controls), slots: Array.isArray(s.slots) ? s.slots.filter((x) => x && (x.start || x.end)) : [] }));
+  if (xcList(P.controls).length) S.unshift({ title: "", toggle: null, controls: xcList(P.controls), slots: [] });
+  return S.filter((s) => s.controls.length || s.slots.length || s.toggle);
+}
+function xcHas(P) { return !!P && (xcSections(P).length > 0 || !!P.status_entity || xcList(P.info).length > 0 || (Array.isArray(P.cars) && P.cars.length > 0)); }
+function xcTimer(s) {
+  if (!s) return "—"; if (s.state === "idle") return "Inactif";
+  let sec = NaN; const a = s.attributes || {};
+  if (s.state === "active" && a.finishes_at) sec = (new Date(a.finishes_at) - Date.now()) / 1000;
+  else if (a.remaining) { const p = String(a.remaining).split(":").map(Number); sec = p[0] * 3600 + p[1] * 60 + (p[2] || 0); }
+  if (!isFinite(sec)) return s.state === "paused" ? "En pause" : s.state; sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), ss = sec % 60;
+  return (h ? h + " h " + String(m).padStart(2, "0") : sec < 60 ? "moins d'1 min" : m + " min") + (s.state === "paused" ? " · pause" : "");
+}
+function xcCtl(H, x, key, pend) {
+  const id = x.entity, dom = id.split(".")[0], s = H.states[id], a = (s && s.attributes) || {}, nm = xcEsc(xcName(H, x)), k = ' data-xc="' + key + '"';
+  if (!s) return '<div class="xc-c xc-ro"><div class="xn"><b>' + nm + '</b><small>introuvable : ' + xcEsc(id) + "</small></div></div>";
+  if (XC_PUSH.indexOf(dom) >= 0) {
+    let sub = x.sub || "Lancer", act = s.state === "on";
+    if (x.state_entity) { const v = xcNum(H, x.state_entity); if (isFinite(v)) { act = act || v > 0; sub = v > 0 ? Math.round(v) + (x.unit ? " " + x.unit : "") : (x.off_text || "OFF"); } else sub = xcFmt(H, x.state_entity); }
+    else if (act) sub = "en cours…";
+    return '<div class="xc-c xc-push' + (act ? " xc-act" : "") + '"' + k + ' data-xa="run"><span class="xi">' + xcEsc(x.icon_text || "▶") + '</span><div class="xn"><b>' + nm + "</b><small>" + xcEsc(sub) + "</small></div></div>";
+  }
+  if (XC_TOG.indexOf(dom) >= 0) {
+    const on = s.state === "on", ro = !!x.readonly;
+    return '<div class="xc-c' + (on ? " xc-on" : "") + (ro ? " xc-ro" : "") + '"' + k + ' data-xa="' + (ro ? "info" : "tog") + '"><div class="xn"><b>' + nm + "</b>" + (x.sub ? "<small>" + xcEsc(x.sub) + "</small>" : "") + "</div>" + (ro ? '<span class="xc-dot"></span>' : '<span class="xc-sw"></span>') + "</div>";
+  }
+  if (dom === "number" || dom === "input_number") {
+    const V = Number(x.voltage) || 0; let v = pend && pend[id] != null ? pend[id] : xcNum(H, id);
+    let txt = "—", sub = "";
+    if (isFinite(v)) { if (V) { const amp = Math.round(v / V); txt = amp + " A"; sub = Math.round(amp * V).toLocaleString("fr-FR") + " W"; } else { txt = (Number.isInteger(v) ? v : Math.round(v * 10) / 10).toLocaleString("fr-FR") + " " + (x.unit || a.unit_of_measurement || ""); } }
+    const pre = (Array.isArray(x.presets) ? x.presets : []).map((p, i) => '<button class="xc-o' + (isFinite(v) && Number(p) === Number(v) ? " xc-on" : "") + '"' + k + ' data-xa="pre:' + i + '">' + xcEsc(Number(p).toLocaleString("fr-FR") + " " + (x.unit || a.unit_of_measurement || "")) + "</button>").join("");
+    return '<div class="xc-n"><div class="xn"><b>' + nm + "</b>" + (x.sub ? "<small>" + xcEsc(x.sub) + "</small>" : "") + '</div><button class="xc-bt"' + k + ' data-xa="dn">−</button><div class="xv">' + xcEsc(txt.trim()) + (sub ? "<small>" + sub + "</small>" : "") + '</div><button class="xc-bt"' + k + ' data-xa="up">+</button>' + (pre ? '<div class="xc-row xc-pre">' + pre + "</div>" : "") + "</div>";
+  }
+  if (dom === "select" || dom === "input_select") {
+    const L = Object.assign({}, XC_MODE, x.labels || {});
+    return '<div class="xc-ch"><div class="xn"><b>' + nm + '</b></div><div class="xc-row">' + (a.options || []).map((o, i) => '<button class="xc-o' + (s.state === o ? " xc-on" : "") + '"' + k + ' data-xa="opt:' + i + '">' + xcEsc(L[o] || o) + "</button>").join("") + "</div></div>";
+  }
+  if (dom === "input_datetime") {
+    const v = String(s.state).slice(-8, -3);
+    return '<div class="xc-c xc-ro"><div class="xn"><b>' + nm + '</b></div><input type="time" class="xc-tm" data-xe="' + xcEsc(id) + '" value="' + xcEsc(/^\d\d:\d\d$/.test(v) ? v : "") + '" style="font:inherit;background:#13244a;color:#fff;border:1px solid rgba(127,227,255,.35);border-radius:8px;padding:.3em;color-scheme:dark"></div>';
+  }
+  const val = dom === "timer" ? xcTimer(s) : xcFmt(H, id);
+  return '<div class="xc-c xc-ro"' + k + ' data-xa="info"><div class="xn"><b>' + nm + "</b><small>" + xcEsc(val) + "</small></div></div>";
+}
+function xcHtml(H, P, pend) {
+  if (!P || !H) return "";
+  let h = '<div class="xc">';
+  if (P.status_entity || P.power_entity) {
+    const ss = H.states[P.status_entity], pw = xcNum(H, P.power_entity), m = P.status_map || {}; let lab = "—", cls = "";
+    if (isFinite(pw) && pw >= (Number(P.charging_min) || 100)) { lab = "En charge · " + Math.round(pw).toLocaleString("fr-FR") + " W"; cls = "xc-chg"; }
+    else if (xcOk(ss)) { const raw = String(ss.state).toLowerCase(), key = raw in XC_EV ? raw : String(Number(raw)), d = XC_EV[key]; lab = m[ss.state] != null ? m[ss.state] : m[key] != null ? m[key] : d ? d[0] : ss.state; cls = d ? d[1] : ""; }
+    else if (ss) lab = "Indisponible";
+    h += '<div class="xc-st ' + cls + '"><span><i></i>' + xcEsc(lab) + "</span></div>";
+  }
+  const I = xcList(P.info);
+  if (I.length) h += '<div class="xc-i">' + I.map((x) => '<div data-xi="' + xcEsc(x.entity) + '"><b>' + xcEsc(xcFmt(H, x.entity)) + "</b><small>" + xcEsc(xcName(H, x)) + "</small></div>").join("") + "</div>";
+  xcSections(P).forEach((s, si) => {
+    h += '<div class="xc-sec">';
+    if (s.title || s.toggle) { const t = s.toggle && H.states[s.toggle], on = !!t && t.state === "on";
+      h += '<div class="xc-t"><span>' + xcEsc(s.title) + "</span>" + (s.toggle ? '<button class="xc-pt' + (on ? " xc-on" : "") + '" data-xc="' + si + ':t" data-xa="tog">' + (on ? "Activé" : "Désactivé") + "</button>" : "") + "</div>"; }
+    if (s.controls.length) h += '<div class="xc-g">' + s.controls.map((x, ci) => xcCtl(H, x, si + ":" + ci, pend)).join("") + "</div>";
+    s.slots.forEach((sl) => { const tv = (e) => { const st = e && H.states[e]; const v = st ? String(st.state).slice(-8, -3) : ""; return /^\d\d:\d\d$/.test(v) ? v : ""; };
+      h += '<div class="xc-sl"><span>' + xcEsc(sl.name || "") + '</span><input type="time" class="xc-tm" data-xe="' + xcEsc(sl.start || "") + '" value="' + tv(sl.start) + '"><span style="width:auto">→</span><input type="time" class="xc-tm" data-xe="' + xcEsc(sl.end || "") + '" value="' + tv(sl.end) + '"></div>'; });
+    h += "</div>";
+  });
+  (Array.isArray(P.cars) ? P.cars : []).forEach((car, i) => {
+    const so = xcNum(H, car.soc), rg = xcNum(H, car.range), ch = H.states[car.charging], pl = H.states[car.plug], tl = H.states[car.time_left];
+    const charging = xcOk(ch) && (ch.state === "on" || ch.state === "charging"), bits = [];
+    if (isFinite(rg)) bits.push(Math.round(rg) + " km");
+    if (charging) bits.push('<span class="xc-hl">En charge</span>'); else if (xcOk(pl)) bits.push(xcEsc(XC_PLUG[String(pl.state).toLowerCase()] || pl.state));
+    if (charging && xcOk(tl)) { const n = Number(tl.state), u = tl.attributes.unit_of_measurement || "min", mi = u === "h" ? Math.round(n * 60) : Math.round(n); if (mi > 0) bits.push("reste " + (mi >= 60 ? Math.floor(mi / 60) + " h " + String(mi % 60).padStart(2, "0") : mi + " min")); }
+    h += '<div class="xc-car" data-xi="' + xcEsc(car.soc || car.range || "") + '"><div class="xc-h"><span>' + xcEsc(car.name || "Voiture") + "</span><span>" + (isFinite(so) ? Math.round(so) + " %" : "—") + '</span></div><div class="xc-bar"><b style="width:' + (isFinite(so) ? Math.max(0, Math.min(100, so)) : 0) + '%"></b></div><div class="xc-l">' + (bits.map((b) => "<span>" + b + "</span>").join("") || "<span>—</span>") + "</div></div>";
+  });
+  return h + "</div>";
+}
+/* appui dans un panneau : renvoie true si c'était une commande */
+function xcClick(H, P, ev, pend, redraw, info) {
+  const t = ev.target.closest && ev.target.closest("[data-xc],[data-xi]"); if (!t || !P || !H) return false;
+  if (t.hasAttribute("data-xi")) { const id = t.getAttribute("data-xi"); if (id) info(id); return true; }
+  const [si, ci] = t.getAttribute("data-xc").split(":"), sec = xcSections(P)[+si]; if (!sec) return true;
+  const act = t.getAttribute("data-xa"), call = (d, s, data) => { try { H.callService(d, s, data); } catch (e) {} };
+  if (ci === "t") { call("homeassistant", "toggle", { entity_id: sec.toggle }); setTimeout(redraw, 300); return true; }
+  const x = sec.controls[+ci]; if (!x) return true; const id = x.entity, dom = id.split(".")[0], s = H.states[id], a = (s && s.attributes) || {};
+  if (act === "info") { info(id); return true; }
+  if (act === "run") {
+    if (x.confirm && !window.confirm(typeof x.confirm === "string" ? x.confirm : "Lancer « " + xcName(H, x) + " » ?")) return true;
+    if (dom === "script") call("script", "turn_on", { entity_id: id }); else if (dom === "scene") call("scene", "turn_on", { entity_id: id }); else call(dom, "press", { entity_id: id });
+    t.classList.add("xc-act"); setTimeout(redraw, 1200); return true;
+  }
+  if (act === "tog") { if (x.confirm && !window.confirm(typeof x.confirm === "string" ? x.confirm : "Changer « " + xcName(H, x) + " » ?")) return true;
+    call(XC_TOG.indexOf(dom) >= 0 && dom !== "siren" ? dom : "homeassistant", "toggle", { entity_id: id }); t.classList.toggle("xc-on"); setTimeout(redraw, 400); return true; }
+  if (act && act.indexOf("opt:") === 0) { const o = (a.options || [])[+act.slice(4)]; if (o != null) call(dom, "select_option", { entity_id: id, option: o }); setTimeout(redraw, 300); return true; }
+  if (act && act.indexOf("pre:") === 0) { const v = Number((x.presets || [])[+act.slice(4)]); if (isFinite(v)) { pend[id] = v; clearTimeout(pend["_" + id]); redraw(); call(dom, "set_value", { entity_id: id, value: v }); pend["_" + id] = setTimeout(() => { delete pend[id]; redraw(); }, 4000); } return true; }
+  if (act === "up" || act === "dn") {
+    const V = Number(x.voltage) || 0, cur = pend[id] != null ? pend[id] : xcNum(H, id); if (!isFinite(cur)) return true;
+    let v;
+    if (V) { const amp = Math.round(cur / V) + (act === "up" ? 1 : -1), lo = x.min != null ? +x.min : 6, hi = x.max != null ? +x.max : 32; v = Math.max(lo, Math.min(hi, amp)) * V; }
+    else { const st = Number(x.step || a.step) || 1; v = Math.round((cur + (act === "up" ? st : -st)) * 1000) / 1000;
+      const lo = x.min != null ? +x.min : a.min, hi = x.max != null ? +x.max : a.max; if (lo != null && isFinite(+lo)) v = Math.max(+lo, v); if (hi != null && isFinite(+hi)) v = Math.min(+hi, v); }
+    pend[id] = v; clearTimeout(pend["_" + id]); redraw();
+    pend["_" + id] = setTimeout(() => { call(dom, "set_value", { entity_id: id, value: v }); setTimeout(() => { delete pend[id]; redraw(); }, 4000); }, 700);
+    return true;
+  }
+  return true;
+}
+/* changement d'heure (input type=time) */
+function xcChange(H, ev) {
+  const t = ev.target; if (!t || !t.classList || !t.classList.contains("xc-tm")) return false;
+  const id = t.getAttribute("data-xe"); if (id && t.value) { try { H.callService("input_datetime", "set_datetime", { entity_id: id, time: t.value + ":00" }); } catch (e) {} }
+  return true;
+}
+
 class BiwaireMaisonCard extends HTMLElement {
   static getConfigElement() { return document.createElement('biwaire-maison-card-editor'); }
   static getStubConfig() { return { brand: 'zendure' }; }
@@ -158,7 +316,7 @@ class BiwaireMaisonCard extends HTMLElement {
   get hass() { return this._h; }
   getCardSize() { return 8; }
   getGridOptions() { return { columns: 'full', min_columns: 6 }; }
-  connectedCallback() { if (!this._built && this._h) this._build(); }
+  connectedCallback() { if (!this._built && this._h) this._build(); if (!this._gUnl) { this._gUnl = () => this._gCtx(); this.addEventListener('pointerdown', this._gUnl, { passive: true }); } }
   disconnectedCallback() { clearInterval(this._iv); this._ro && this._ro.disconnect(); this._built = false; if (this.shadowRoot) this.shadowRoot.innerHTML = ''; }
 
   // ── construction ──
@@ -169,7 +327,7 @@ class BiwaireMaisonCard extends HTMLElement {
       + '<text><textPath href="#fp_' + k + '"><animate attributeName="startOffset" from="-36" to="0" dur="1s" repeatCount="indefinite"/></textPath></text></g>').join('');
     const nodes = Object.keys(NODES).map(k => '<div class="nd ' + k + ' off" id="n_' + k + '" style="left:' + NODES[k][0] + 'px;top:' + NODES[k][1] + 'px">' + IC[k === 'car' ? 'wb' : k] + '</div>').join('');
     const pills = Object.keys(FLOWS).map(k => '<div class="pl off" id="p_' + k + '"></div>').join('');
-    r.innerHTML = '<style>' + CSS + '</style><ha-card class="mc"><div class="wr"><div class="st">'
+    r.innerHTML = '<style>' + CSS + XC_CSS + '#pop .xc{font-size:19px}#pop .xc-t{font-size:13px}</style><ha-card class="mc"><div class="wr"><div class="st">'
       + '<img class="bg" id="bgA" alt=""><img class="bg" id="bgB" alt="">'
       + '<div class="fx" id="fx"><i class="r1"></i><i class="r2"></i><i class="s1"></i><i class="s2"></i><i class="fl"></i></div>'
       + '<img class="car" id="car" alt="" style="display:none">'
@@ -184,8 +342,10 @@ class BiwaireMaisonCard extends HTMLElement {
     // milieux des flux, pour y poser les étiquettes de puissance
     Object.keys(FLOWS).forEach(k => { const p = $('fp_' + k); let m = [0, 0]; try { const L = p.getTotalLength(), q = p.getPointAtLength(L * (FLOWS[k].at || .5)); this._len = this._len || {}; this._len[k] = L; m = [q.x, q.y]; } catch (e) { } const pl = $('p_' + k); pl.style.left = m[0] + 'px'; pl.style.top = m[1] + 'px'; pl.style.color = FLOWS[k].col; });
     $('fsb').onclick = e => this._fs(e, fit);
-    $('kpi').addEventListener('click', e => { const t = e.target.closest('.kp'); if (!t) return; e.stopPropagation(); this._open(this._open_k === t.dataset.k ? null : t.dataset.k); });
+    this._dragInit($('kpi'));
+    $('kpi').addEventListener('click', e => { const t = e.target.closest('.kp'); if (!t) return; e.stopPropagation(); if (this._noClick && Date.now() - this._noClick < 500) return; this._open(this._open_k === t.dataset.k ? null : t.dataset.k); });
     $('pop').addEventListener('click', e => this._popClick(e));
+    $('pop').addEventListener('change', e => { if (xcChange(this._h, e)) { e.stopPropagation(); setTimeout(() => { this._ph = ''; this._drawPop(); }, 600); } });
     $('bats').addEventListener('click', e => { const t = e.target.closest('.bc'); if (!t) return; e.stopPropagation(); const b = this._bats()[+t.dataset.i]; b && this._more(b.level || b.power || b.power_in); });
     $('car').addEventListener('click', e => { e.stopPropagation(); this._open('ev'); });
     const NI = { sol: 'sol', home: 'hou', grid: 'grd', bat: 'bat', car: 'ev', ecs: 'ecs', pac: 'pac' };
@@ -212,7 +372,7 @@ class BiwaireMaisonCard extends HTMLElement {
   }
   _kwh(e) { const s = this._st(e); if (!s) return null; const v = parseFloat(s.state); if (!isFinite(v)) return null; const u = (s.attributes.unit_of_measurement || '').toLowerCase(); if (u === 'w' || u === 'kw') return null; return u === 'wh' ? v / 1000 : u === 'mwh' ? v * 1000 : v; }
   _isW(e) { const s = this._st(e); return !!s && /^k?w$/i.test(s.attributes.unit_of_measurement || ''); }
-  _temp(e) { const s = this._st(e); if (!s) return null; if (/^(water_heater|climate|weather)\./.test(e)) { const a = s.attributes || {}, t = /^weather\./.test(e) ? a.temperature : a.current_temperature; return t == null || isNaN(+t) ? null : +t; } const v = parseFloat(s.state); return isFinite(v) ? v : null; }
+  _temp(e) { const s = this._st(e); if (!s) return null; if (/^(m|k)?w(h)?$/i.test((s.attributes || {}).unit_of_measurement || '')) return null; if (/^(water_heater|climate|weather)\./.test(e)) { const a = s.attributes || {}, t = /^weather\./.test(e) ? a.temperature : a.current_temperature; return t == null || isNaN(+t) ? null : +t; } const v = parseFloat(s.state); return isFinite(v) ? v : null; }
   _fmt(id) {
     const s = this._st(id); if (!s) return 'introuvable'; if (s.state === 'unavailable') return 'indisponible'; if (s.state === 'unknown') return 'inconnu';
     const a = s.attributes || {};
@@ -274,7 +434,7 @@ class BiwaireMaisonCard extends HTMLElement {
     D.bat = D.bp.reduce((a, p) => a + (p || 0), 0);   // > 0 : les batteries se chargent
     D.chg = D.bp.reduce((a, p) => a + Math.max(0, p || 0), 0); D.dis = D.bp.reduce((a, p) => a + Math.max(0, -(p || 0)), 0);
     let cw = 0, cs = 0; D.lvl.forEach((l, i) => { if (l != null) { cw += D.cap[i]; cs += l * D.cap[i]; } }); D.avg = cw ? cs / cw : null; D.kwh = cw ? cs / 100 : null;
-    D.ev = Math.max(0, this._num(e.ev) || 0); D.evSoc = this._num(e.ev_soc); D.evRange = this._num(e.ev_range);
+    D.ev = Math.max(0, this._num(e.ev || (c.charger || {}).power_entity) || 0); D.evSoc = this._num(e.ev_soc); D.evRange = this._num(e.ev_range);
     const wh = c.water_heater || {}, hp = c.heating || {};
     D.ecs = wh.power ? Math.max(0, this._num(wh.power) || 0) : null; D.pac = hp.power ? Math.max(0, this._num(hp.power) || 0) : null;
     const hm = this._num(e.house); D.house = hm != null ? Math.max(0, hm) : Math.max(0, D.pv + g - D.bat);
@@ -285,9 +445,40 @@ class BiwaireMaisonCard extends HTMLElement {
     const t = c.temperatures || {}; D.text = t.outdoor ? this._temp(t.outdoor) : (D.wxa.temperature != null ? +D.wxa.temperature : null);
     const sc = this._solcast(); D.sol = sc; D.today = this._kwh(sc.today); D.tomorrow = this._kwh(sc.tomorrow);
     D.pvMax = pr(c.pv_max) || 4000; D.hc = this._isHC(new Date());
+    const gl = pr((c.grid_info || {}).limit); D.gLim = gl != null && gl >= 3 ? Math.min(gl, 22) * 1000 : null;
+    if (D.gLim) { const ap = pr((c.grid_info || {}).alert); D.gWarn = D.gLim * (ap != null ? clamp(ap, 50, 100) : 90) / 100; D.gOver = g > D.gLim; D.gNear = !D.gOver && g >= D.gWarn;
+      this._gSound(D.gOver, (c.grid_info || {}).sound !== false);
+      if (D.gOver) this._gMem(g); else if (this._gWas) { const m = this._gGet(); if (m.on) { m.on = 0; try { localStorage.setItem(this._gKey(), JSON.stringify(m)); } catch (e) { } } } this._gWas = D.gOver; }
     return D;
   }
 
+  // ── alerte sonore : un bip à l'entrée en dépassement, puis toutes les 30 s ; « Couper le son » jusqu'à la fin du dépassement ──
+  _gCtx() {
+    try { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; if (!window.__bmcAudio) window.__bmcAudio = new A(); const x = window.__bmcAudio; if (x.state === 'suspended') x.resume(); return x; } catch (e) { return null; }
+  }
+  _gBeep() {
+    const x = this._gCtx(); if (!x) return; const t0 = x.currentTime + .02;
+    [0, .28, .56].forEach((d, i) => { const o = x.createOscillator(), v = x.createGain(); o.type = 'square'; o.frequency.value = i === 2 ? 1320 : 990;
+      v.gain.setValueAtTime(0, t0 + d); v.gain.linearRampToValueAtTime(.18, t0 + d + .02); v.gain.setValueAtTime(.18, t0 + d + .18); v.gain.linearRampToValueAtTime(0, t0 + d + .22);
+      o.connect(v); v.connect(x.destination); o.start(t0 + d); o.stop(t0 + d + .25); });
+  }
+  _gSound(over, on) {
+    if (!over) { this._gMuted = false; this._gLastBeep = 0; return; }
+    if (!on || this._gMuted) return;
+    const now = Date.now(); if (now - (this._gLastBeep || 0) < 30000) return;
+    this._gLastBeep = now; this._gBeep();
+  }
+  // ── dépassements de la puissance souscrite, retenus sur l'appareil ──
+  _gKey() { return 'biwaire-maison-card-reseau-' + ((this._c && this._c.title) || location.pathname); }
+  _gGet() { try { return JSON.parse(localStorage.getItem(this._gKey()) || '{}') || {}; } catch (e) { return {}; } }
+  _gMem(w) {
+    const m = this._gGet(), now = Date.now(), day = new Date().toDateString();
+    if (m.day !== day) { m.day = day; m.n = 0; m.dayPeak = 0; }
+    if (!m.on || now - (m.lastT || 0) > 120000) { m.n = (m.n || 0) + 1; m.total = (m.total || 0) + 1; }
+    m.on = 1; m.lastT = now; m.dayPeak = Math.max(m.dayPeak || 0, w);
+    if (!m.peak || w > m.peak) { m.peak = w; m.peakT = now; }
+    try { localStorage.setItem(this._gKey(), JSON.stringify(m)); } catch (e) { }
+  }
   // ── choix de la photo ──
   _sceneKey(D) {
     const f = this._c.scene; if (f && f !== 'auto' && SCENES[f]) return f;
@@ -341,7 +532,7 @@ class BiwaireMaisonCard extends HTMLElement {
       sol: { p: D.pv, on: !!this._ent('pv') },
       grid: { p: Math.abs(D.grid), on: D.gridOk, rv: D.grid < 0, alt: D.grid < 0 },
       bat: { p: Math.abs(D.bat), on: hasB, rv: D.bat < 0, alt: D.bat < 0 },
-      car: { p: D.ev, on: !!e.ev },
+      car: { p: D.ev, on: !!(e.ev || (c.charger || {}).power_entity) },
       ecs: { p: D.ecs || 0, on: D.ecs != null },
       pac: { p: D.pac || 0, on: D.pac != null }
     };
@@ -371,10 +562,39 @@ class BiwaireMaisonCard extends HTMLElement {
   _kinds() {
     const c = this._c, e = c.entities || {}, wh = c.water_heater || {}, hp = c.heating || {};
     const K = ['sol', 'hou', 'bat', 'ext', 'grd'];
-    if (e.ev || e.ev_soc || e.ev_range) K.push('ev');
+    if (e.ev || e.ev_soc || e.ev_range || xcHas(c.charger)) K.push('ev');
     if (wh.power || wh.temperature) K.push('ecs');
     if (hp.entity || hp.power || hp.temperature) K.push('pac');
+    if (xcHas(c.pool)) K.push('pool');
+    const ord = Array.isArray(c.tile_order) && c.tile_order.length ? c.tile_order : this._ordLoad();
+    if (ord && ord.length) { const ix = k => { const i = ord.indexOf(k); return i < 0 ? 99 + K.indexOf(k) : i; }; K.sort((a, b) => ix(a) - ix(b)); }
     return K;
+  }
+  _ordKey() { return 'biwaire-maison-card-ordre-' + ((this._c && this._c.title) || location.pathname); }
+  _ordLoad() { try { return JSON.parse(localStorage.getItem(this._ordKey()) || 'null'); } catch (e) { return null; } }
+  _ordSave(o) { try { localStorage.setItem(this._ordKey(), JSON.stringify(o)); } catch (e) { } }
+  /* appui long sur une tuile du haut, puis glisser : les tuiles changent de place et restent alignées */
+  _dragInit(kpi) {
+    let hold = null, drag = null;
+    const end = () => { clearTimeout(hold); hold = null; if (!drag) return; const el = drag.el; el.classList.remove('drg'); el.style.transform = '';
+      const o = [...kpi.querySelectorAll('.kp')].map(x => x.dataset.k); this._ordSave(o); this._sig = o.join(','); this._noClick = Date.now(); drag = null; };
+    kpi.addEventListener('pointerdown', e => {
+      const el = e.target.closest('.kp'); if (!el || this._c.move_tiles === false || (Array.isArray(this._c.tile_order) && this._c.tile_order.length)) return;
+      const x0 = e.clientX, y0 = e.clientY, pid = e.pointerId;
+      clearTimeout(hold); hold = setTimeout(() => { hold = null; drag = { el, x0 }; el.classList.add('drg'); try { kpi.setPointerCapture(pid); } catch (x) { } if (navigator.vibrate) try { navigator.vibrate(25); } catch (x) { } this._open(null); }, 450);
+      drag = null; this._p0 = [x0, y0];
+    });
+    kpi.addEventListener('pointermove', e => {
+      if (hold && this._p0 && Math.hypot(e.clientX - this._p0[0], e.clientY - this._p0[1]) > 10) { clearTimeout(hold); hold = null; }
+      if (!drag) return; e.preventDefault();
+      const r = kpi.getBoundingClientRect(), L = [...kpi.querySelectorAll('.kp')], n = L.length, i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n))), cur = L.indexOf(drag.el);
+      if (i !== cur) { const ref = L[i]; kpi.insertBefore(drag.el, i > cur ? ref.nextSibling : ref); drag.x0 += (drag.el.getBoundingClientRect().left - (drag.lx || drag.el.getBoundingClientRect().left)); }
+      const s = (r.width / kpi.offsetWidth) || 1, cell = r.width / n, left = r.left + cell * L.indexOf(drag.el);
+      const now = kpi.querySelectorAll('.kp'), j = [...now].indexOf(drag.el), base = r.left + cell * j + cell / 2;
+      drag.el.style.transform = 'translateX(' + ((e.clientX - base) / s) + 'px) scale(1.06)';
+    });
+    ['pointerup', 'pointercancel'].forEach(t => kpi.addEventListener(t, end));
+    kpi.addEventListener('contextmenu', e => { if (drag || hold === null && this._noClick && Date.now() - this._noClick < 600) e.preventDefault(); });
   }
   _zones() { const e = (this._c.heating || {}).entity; return (Array.isArray(e) ? e : e ? [e] : []).filter(Boolean); }
   _zone() { const Z = this._zones(); if ((this._zsel || 0) >= Z.length) this._zsel = 0; return Z[this._zsel || 0] || null; }
@@ -386,8 +606,22 @@ class BiwaireMaisonCard extends HTMLElement {
       case 'bat': return { n: 'Batteries', ic: IC.bat, v: D.avg == null ? '—' : Math.round(D.avg) + ' %', col: D.avg == null ? '#fff' : D.avg < 20 ? '#ff6b6b' : D.avg < 50 ? '#fbbf24' : '#4ade80',
         s: !D.bats.length ? 'aucune' : D.bat > 10 ? '▼ charge ' + fw(D.bat) : D.bat < -10 ? '▲ décharge ' + fw(-D.bat) : 'au repos' };
       case 'ext': return { n: 'Extérieur', ic: IC.ext, v: D.text == null ? '—' : fT(D.text), s: WX[D.wx] || D.wx || '' };
-      case 'grd': return { n: 'Réseau', ic: IC.grid, v: fw(Math.abs(D.grid)), col: D.grid > 20 ? '#ff6b6b' : D.grid < -20 ? '#4ade80' : '#fff', s: (D.grid > 20 ? 'Achat' : D.grid < -20 ? 'Vente' : 'Équilibré') + ' · ' + (D.hc ? 'HC' : 'HP') };
-      case 'ev': return { n: 'Voiture', ic: IC.car, v: D.evSoc != null ? Math.round(D.evSoc) + ' %' : D.ev > 50 ? fw(D.ev) : '—', col: D.ev > 50 ? '#38bdf8' : '#fff',
+      case 'grd': { const r = { n: 'Réseau', ic: IC.grid, v: fw(Math.abs(D.grid)), col: D.grid > 20 ? '#ff6b6b' : D.grid < -20 ? '#4ade80' : '#fff', s: (D.grid > 20 ? 'Achat' : D.grid < -20 ? 'Vente' : 'Équilibré') + ' · ' + (D.hc ? 'HC' : 'HP') };
+        if (D.gOver) { r.col = '#ff4d4d'; r.s = '⚠ Dépassement · ' + (D.grid / 1000).toFixed(1).replace('.', ',') + ' / ' + (D.gLim / 1000).toLocaleString('fr-FR') + ' kW'; r.cls = 'alarm'; }
+        else if (D.gNear) { r.col = '#ffb547'; r.s = 'Proche du seuil · ' + Math.round(D.grid / D.gLim * 100) + ' %'; r.cls = 'near'; }
+        return r; }
+      case 'pool': { const P = c.pool || {}, se = P.state_entity && this._st(P.state_entity); let tm = null;
+        xcSections(P).forEach(sc => sc.controls.forEach(x => { const t = /^timer\./.test(x.entity) && this._st(x.entity); if (t && t.state === 'active') tm = xcTimer(t); }));
+        const sl = (xcSections(P).find(sc => sc.slots.length) || {}).slots, st0 = sl && sl[0] ? [sl[0].start, sl[0].end].map(x => { const v = x && this._st(x); return v ? String(v.state).slice(-8, -3) : '?'; }) : null;
+        const ft = xcSections(P).map(sc => sc.controls.find(x => /^(input_boolean|switch)\./.test(x.entity))).find(Boolean), au = ft && this._st(ft.entity) && this._st(ft.entity).state === 'on';
+        const on = se ? se.state === 'on' : !!tm, v = tm ? 'Forcée' : se ? (on ? 'Marche' : 'Arrêt') : au ? 'Auto' : 'Arrêt';
+        return { n: P.name || 'Piscine', ic: IC.pool, v, col: on || au ? '#5fd0ff' : '#fff', s: tm ? 'reste ' + tm : st0 ? st0[0] + ' → ' + st0[1] : '', cls: on || au ? '' : 'off' }; }
+      case 'ev': { const cg = c.charger;
+        if (xcHas(cg) && !(c.entities || {}).ev_soc) { const pw = this._num(cg.power_entity), ch = pw != null && pw >= 100, ss = this._st(cg.status_entity);
+          let lab = ch ? 'En charge' : '—'; if (!ch && ss) { const raw = String(ss.state).toLowerCase(), key = raw in XC_EV ? raw : String(Number(raw)), m = cg.status_map || {}; lab = m[ss.state] != null ? m[ss.state] : m[key] != null ? m[key] : XC_EV[key] ? XC_EV[key][0] : ss.state; }
+          const car = (cg.cars || [])[0], so = car ? this._num(car.soc) : null;
+          return { n: cg.name || 'Borne', ic: IC.car, v: ch ? fw(pw) : so != null ? Math.round(so) + ' %' : '—', col: ch ? '#38bdf8' : '#fff', s: lab }; }
+      } return { n: 'Voiture', ic: IC.car, v: D.evSoc != null ? Math.round(D.evSoc) + ' %' : D.ev > 50 ? fw(D.ev) : '—', col: D.ev > 50 ? '#38bdf8' : '#fff',
         s: D.ev > 50 ? 'En charge ' + fw(D.ev) : D.evRange != null ? Math.round(D.evRange) + ' km' : 'Pas en charge' };
       case 'ecs': {
         const p = wh.power ? this._num(wh.power) : null, t = this._temp(wh.temperature), heat = p != null && p > 20;
@@ -483,6 +717,7 @@ class BiwaireMaisonCard extends HTMLElement {
       if (D.kwh != null) h += R('Énergie stockée', fK(D.kwh));
       if (D.kwh != null && D.dis > 20) h += R('Autonomie à ce rythme', (() => { const m = Math.round(D.kwh * 1000 / D.dis * 60); return m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min'; })());
       if (!D.bats.length) h += '<div class="no">Aucune batterie trouvée : éditeur, rubriques « Batterie 1 » à « Batterie 8 ».</div>';
+      if (xcHas(c.battery_panel)) h += xcHtml(this._h, c.battery_panel, this._xp);
       return [h];
     }
     if (k === 'ext') {
@@ -498,6 +733,17 @@ class BiwaireMaisonCard extends HTMLElement {
       const gi = c.grid_info || {}, hp = pr((c.tariffs || {}).hp) != null ? pr(c.tariffs.hp) : .2941, hc = pr((c.tariffs || {}).hc) != null ? pr(c.tariffs.hc) : .2277;
       h += sum([['En ce moment', fw(Math.abs(D.grid)), this._ent('grid')], gi.day && ['Acheté aujourd\'hui', this._isW(gi.day) ? '—' : fK(this._kwh(gi.day)), gi.day], gi.cost && ['Coût du jour', fE(this._num(gi.cost)), gi.cost]]);
       h += R('Sens', D.grid > 20 ? 'Achat' : D.grid < -20 ? 'Vente' : 'Équilibré');
+      if (D.gLim) {
+        const pc = Math.max(0, D.grid) / D.gLim * 100, col = D.gOver ? '#ff4d4d' : D.gNear ? '#ffb547' : '#4ade80', m = this._gGet(), today = m.day === new Date().toDateString();
+        const dt = t => { const x = new Date(t); return x.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' à ' + x.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+        h += '<div class="r' + (D.gOver ? ' cur' : '') + '"><span>Puissance souscrite' + (D.gOver ? '<i style="background:#ff4d4d;color:#fff">DÉPASSEMENT</i>' : '') + '</span><b>' + (D.gLim / 1000).toLocaleString('fr-FR') + ' kW<em>' + Math.round(pc) + ' %</em></b></div>';
+        h += '<div style="height:10px;border-radius:6px;background:rgba(255,255,255,.12);margin:4px 4px 8px;position:relative;overflow:hidden"><b style="display:block;height:100%;width:' + clamp(pc, 0, 100) + '%;background:' + col + '"></b><i style="position:absolute;top:0;bottom:0;left:' + (D.gWarn / D.gLim * 100) + '%;width:2px;background:#ffb547"></i></div>';
+        h += R('Dépassements aujourd\'hui', today ? String(m.n || 0) : '0', null, today && m.dayPeak ? 'pic ' + fw(m.dayPeak) : '');
+        if (m.lastT) h += R('Dernier dépassement', dt(m.lastT));
+        if (m.peak) h += R('Pic le plus haut', fw(m.peak), null, dt(m.peakT));
+        const snd = (c.grid_info || {}).sound !== false;
+        h += '<div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap">' + (snd && D.gOver && !this._gMuted ? '<span class="bt" data-act="gmute">🔇 Couper le son</span>' : '') + (snd ? '<span class="bt" data-act="gtest">🔔 Tester le son</span>' : '') + (m.lastT ? '<span class="bt" data-act="greset">Effacer l\'historique</span>' : '') + '</div>';
+      }
       h += '<div class="r cur"><span>' + (D.hc ? 'Heures creuses' : 'Heures pleines') + '<i>EN COURS</i></span><b>' + (D.hc ? hc : hp).toFixed(4).replace('.', ',') + ' €/kWh</b></div>';
       if (D.grid > 20) h += R('Coût à ce rythme', fE(D.grid / 1000 * (D.hc ? hc : hp)) + ' / h');
       if (gi.export) h += R('Revendu aujourd\'hui', fK(this._kwh(gi.export)), gi.export);
@@ -509,14 +755,16 @@ class BiwaireMaisonCard extends HTMLElement {
       return [h, gi];
     }
     if (k === 'ev') {
-      h += sum([['Batterie', D.evSoc == null ? '—' : Math.round(D.evSoc) + ' %', e.ev_soc], ['Autonomie', D.evRange == null ? '—' : Math.round(D.evRange) + ' km', e.ev_range], ['Recharge', D.ev > 50 ? fw(D.ev) : 'non', e.ev]]);
+      if (e.ev_soc || e.ev || e.ev_range) h += sum([['Batterie', D.evSoc == null ? '—' : Math.round(D.evSoc) + ' %', e.ev_soc], ['Autonomie', D.evRange == null ? '—' : Math.round(D.evRange) + ' km', e.ev_range], ['Recharge', D.ev > 50 ? fw(D.ev) : 'non', e.ev]]);
       if (e.ev_lock && this._st(e.ev_lock)) h += R('Verrou', es(this._fmt(e.ev_lock)), e.ev_lock);
-      if (!e.ev_soc && !e.ev) h += '<div class="no">Capteurs de la voiture : éditeur, rubrique « Capteurs ». Photo de votre véhicule : rubrique « Véhicule dans le garage ».</div>';
+      if (xcHas(c.charger)) h = (e.ev_soc || e.ev ? h : '') + xcHtml(this._h, c.charger, this._xp);
+      if (!e.ev_soc && !e.ev && !xcHas(c.charger)) h += '<div class="no">Capteurs de la voiture : éditeur, rubrique « Capteurs ». Photo de votre véhicule : rubrique « Véhicule dans le garage ».</div>';
       return [h, { entities: (c.vehicle || {}).entities }];
     }
     if (k === 'ecs') {
       const wh = c.water_heater || {}, p = this._num(wh.power), t = this._temp(wh.temperature);
       h += sum([wh.power && ['Puissance', p == null ? '—' : fw(p), wh.power], wh.temperature && ['Température', t == null ? '—' : fT(t), wh.temperature]]);
+      if (xcHas(wh)) h += xcHtml(this._h, wh, this._xp);
       return [h, wh, 'Chauffe-eau → Autres entités : petite chauffe, grande chauffe, dernière désinfection…'];
     }
     if (k === 'pac') {
@@ -534,21 +782,25 @@ class BiwaireMaisonCard extends HTMLElement {
       else if (id) h += '<div class="no">Entité introuvable : ' + es(id) + '</div>';
       return [h, hp, 'Chauffage → Autres entités : température extérieure de la PAC, consommation du jour, COP…'];
     }
+    if (k === 'pool') return [xcHtml(this._h, c.pool, this._xp)];
     return [''];
   }
+  _xpOf(k) { const c = this._c; return k === 'bat' ? c.battery_panel : k === 'ev' ? c.charger : k === 'ecs' ? c.water_heater : k === 'pool' ? c.pool : null; }
   _drawPop() {
     const P = this.$ && this.$('pop'), k = this._open_k; if (!P || !k || !this._D) return;
-    const D = this._D, K = this._kinds(), ti = this._tileVal(k, D), [body, cfg, hint] = this._popBody(k, D);
+    this._xp = this._xp || {}; const D = this._D, K = this._kinds(), ti = this._tileVal(k, D), [body, cfg, hint] = this._popBody(k, D);
     const zid = k === 'pac' && this._zones().length > 1 ? this._zone() : null;
     let h = '<div class="hd">' + (ti.ic || '') + es(ti.n) + (k === 'bat' && brandName(this._c) ? ' ' + es(brandName(this._c)) : '') + (zid ? ' <small>· ' + es(this._name(zid)) + '</small>' : '') + '<span class="x" data-x="1">×</span></div>' + body;
-    const L = this._list(cfg); L.forEach(x => { h += this._row(es(x.name || this._name(x.entity)), es(this._fmt(x.entity)), x.entity); });
-    if (!L.length && hint) h += '<div class="no">Ajoutez d\'autres entités dans l\'éditeur (' + hint + ')</div>';
-    if (this._ph !== h) { P.innerHTML = h; this._ph = h; }
+    const L = k === 'pool' ? [] : this._list(cfg); L.forEach(x => { h += this._row(es(x.name || this._name(x.entity)), es(this._fmt(x.entity)), x.entity); });
+    if (!L.length && hint && !xcHas(cfg)) h += '<div class="no">Ajoutez d\'autres entités dans l\'éditeur (' + hint + ')</div>';
+    const fo = this.shadowRoot.activeElement; if (this._ph !== h && !(fo && fo.classList && fo.classList.contains('xc-tm'))) { P.innerHTML = h; this._ph = h; }
     const i = K.indexOf(k), n = K.length, cw = (W0 - 28 - (n - 1) * 10) / n, right = 14 + (i < 0 ? n - 1 : i) * (cw + 10) + cw;
     P.style.left = clamp(right - 580, 12, W0 - 592) + 'px';
   }
   _popClick(e) {
     e.stopPropagation(); let el = e.target; const P = this.$('pop');
+    const XP = this._xpOf(this._open_k); this._xp = this._xp || {};
+    if (XP && xcClick(this._h, XP, e, this._xp, () => { this._ph = ''; this._drawPop(); }, id => this._more(id))) return;
     while (el && el !== P) {
       if (el.getAttribute) {
         if (el.getAttribute('data-x')) { this._open(null); return; }
@@ -559,6 +811,9 @@ class BiwaireMaisonCard extends HTMLElement {
     }
   }
   _act(a) {
+    if (a === 'gtest') { this._gBeep(); return; }
+    if (a === 'gmute') { this._gMuted = true; this._ph = ''; this._drawPop(); return; }
+    if (a === 'greset') { try { localStorage.removeItem(this._gKey()); } catch (e) { } this._ph = ''; this._drawPop(); return; }
     if (a.indexOf('zone:') === 0) { this._zsel = +a.slice(5) || 0; this._ph = ''; this._drawPop(); return; }
     const id = this._open_k === 'pac' ? (this._zones().length > 1 ? this._zone() : this._zones()[0]) : null; if (!id) return;
     this._pend = this._pend || {};
@@ -581,8 +836,9 @@ const SENSOR = { entity: { domain: 'sensor' } };
 const EUR = { number: { min: 0, max: 5, step: 0.0001, mode: 'box', unit_of_measurement: '€/kWh' } };
 const PHOTOS = ['jour', 'nuageux', 'coucher', 'pluie', 'orage', 'neige', 'brouillard', 'nuit_lune', 'nuit_claire', 'nuit_nuageuse', 'nuit_pluie', 'nuit_neige', 'nuit_orage', 'nuit_brouillard'];
 const LBL = {
+  gi_limit: 'Puissance souscrite (kW, 0 = pas d\'alerte)', gi_alert: 'Prévenir à partir de (% de la puissance souscrite)', gi_sound: 'Alerte sonore en cas de dépassement',
   brand: 'Marque des batteries', brand_text: 'Marque (texte libre)',
-  pv: 'Production solaire (W)', grid: 'Réseau (W, positif = achat)', house: 'Consommation maison (W, facultatif)', house_energy: 'Consommation maison du jour (kWh)',
+  pv: 'Production solaire (W)', grid: 'Réseau (W, positif = achat)', house: 'Consommation maison (W, facultatif)', house_t: 'Maison (température intérieure)', house_energy: 'Consommation maison du jour (kWh)',
   ev: 'Recharge voiture (W)', ev_soc: 'Batterie de la voiture (%)', ev_range: 'Autonomie de la voiture (km)', ev_lock: 'Verrou de la voiture',
   weather: 'Météo', sun: 'Soleil', moon: 'Phase de la lune (facultatif)', scene: 'Photo affichée', effects: 'Pluie, neige et éclairs animés',
   today: 'Prévision du jour (kWh)', tomorrow: 'Prévision de demain (kWh)',
@@ -598,9 +854,10 @@ const LBL = {
 };
 PHOTOS.forEach(k => { LBL['img_' + k] = 'Photo « ' + SCENES[k].t + ' »'; });
 const HELP = {
+  gi_limit: 'De 3 à 22 kW. Au-delà, la tuile Réseau clignote en rouge et chaque dépassement est retenu.', gi_alert: 'Ex. 90 % : la tuile passe en orange avant de dépasser.', gi_sound: 'Bip à l\'entrée en dépassement puis toutes les 30 s, sur l\'appareil où la carte est ouverte.',
   brand: 'Le nom écrit au-dessus des batteries. « Autre » : écrivez la vôtre ci-dessous (ou rien).',
   pv: 'Ex. : sensor.…_production_solaire · sensor.…_pv_power', grid: 'Positif = achat au réseau. Ex. : sensor.…_total_active_power · sensor.…_grid_power',
-  house: 'Vide = calculée (solaire + réseau − batteries).', house_energy: 'Ex. : sensor.…_consommation_jour',
+  house: 'Vide = calculée (solaire + réseau − batteries).', house_t: 'Une sonde en °C, pas la consommation', house_energy: 'Ex. : sensor.…_consommation_jour',
   ev: 'Ex. : sensor.…_charging_power', ev_soc: 'Ex. : sensor.…_state_of_charge', ev_range: 'Ex. : sensor.…_range', ev_lock: 'Ex. : lock.… · sensor.…_lock',
   weather: 'Ex. : weather.forecast_home · choisit la photo (soleil, nuages, pluie, orage, neige, brouillard).', sun: 'Vide = sun.sun · donne le jour, la nuit et le coucher du soleil.',
   moon: 'Ex. : sensor.moon_phase · vide = calculée. Pleine lune ou presque = photo avec la lune.', scene: 'Automatique : suit la météo et l\'heure. Les autres choix servent à essayer chaque photo.',
@@ -637,7 +894,7 @@ const SCHEMA = [
       { name: 'v_x', selector: { number: { min: -400, max: 300, step: 2, mode: 'slider', unit_of_measurement: 'px' } } }, { name: 'v_y', selector: { number: { min: -150, max: 150, step: 2, mode: 'slider', unit_of_measurement: 'px' } } }] },
     { name: 'v_entities', selector: { entity: { multiple: true } } }] },
   { type: 'expandable', name: 'solcast', title: 'Prévisions Solcast', icon: 'mdi:weather-sunny', schema: [{ type: 'grid', name: '', schema: [{ name: 'today', selector: SENSOR }, { name: 'tomorrow', selector: SENSOR }] }] },
-  { type: 'expandable', name: 'temperatures', title: 'Températures', icon: 'mdi:thermometer', schema: [{ type: 'grid', name: '', schema: [{ name: 'outdoor', selector: SENSOR }, { name: 'house', selector: { entity: { domain: ['sensor', 'climate'] } } }, { name: 'living', selector: SENSOR }, { name: 'bedroom', selector: SENSOR }] }] },
+  { type: 'expandable', name: 'temperatures', title: 'Températures', icon: 'mdi:thermometer', schema: [{ type: 'grid', name: '', schema: [{ name: 'outdoor', selector: SENSOR }, { name: 'house_t', selector: { entity: { domain: ['sensor', 'climate'] } } }, { name: 'living', selector: SENSOR }, { name: 'bedroom', selector: SENSOR }] }] },
   { type: 'expandable', name: '', flatten: true, title: 'Batteries (8 maximum, vides = détection automatique)', icon: 'mdi:battery-charging', schema: [1, 2, 3, 4, 5, 6, 7, 8].map(bat) },
   { type: 'expandable', name: 'water_heater', title: 'Chauffe-eau / ECS (tuile en option)', icon: 'mdi:water-boiler', schema: [
     { type: 'grid', name: '', schema: [{ name: 'wh_name', selector: { text: {} } }, { name: 'wh_power', selector: SENSOR }] },
@@ -652,7 +909,10 @@ const SCHEMA = [
   { type: 'expandable', name: 'grid_info', title: 'Tuile Réseau : consommation du jour, HP / HC (option)', icon: 'mdi:transmission-tower', schema: [
     { type: 'grid', name: '', schema: [{ name: 'gi_day', selector: SENSOR }, { name: 'gi_cost', selector: SENSOR }, { name: 'gi_hp', selector: SENSOR }, { name: 'gi_hc', selector: SENSOR }, { name: 'gi_export', selector: SENSOR },
       { name: 'gi_period', selector: { entity: { domain: ['sensor', 'binary_sensor', 'select', 'input_select', 'input_boolean'] } } }] },
-    { name: 'gi_entities', selector: { entity: { multiple: true } } }] },
+    { name: 'gi_entities', selector: { entity: { multiple: true } } },
+    { name: 'gi_limit', selector: { number: { min: 0, max: 22, step: 0.5, mode: 'slider', unit_of_measurement: 'kW' } } },
+    { name: 'gi_alert', selector: { number: { min: 50, max: 100, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+    { name: 'gi_sound', selector: { boolean: {} } }] },
   { type: 'expandable', name: 'tariffs', title: 'Tarifs et heures creuses', icon: 'mdi:currency-eur', schema: [{ type: 'grid', name: '', schema: [{ name: 'hp', selector: EUR }, { name: 'hc', selector: EUR },
     { name: 'hc_start', selector: { number: { min: 0, max: 23, step: 1, mode: 'box' } } }, { name: 'hc_end', selector: { number: { min: 0, max: 23, step: 1, mode: 'box' } } }] }, { name: 'hc_ranges', selector: { text: {} } }] },
   { type: 'expandable', name: 'images', title: 'Vos propres photos (facultatif)', icon: 'mdi:image-multiple', schema: PHOTOS.map(k => ({ name: 'img_' + k, selector: { text: {} } })) },
@@ -669,21 +929,23 @@ function toForm(c) {
   const hp = c.heating || {}; d.heating = { hp_name: hp.name || '', hp_entity: (Array.isArray(hp.entity) ? hp.entity : hp.entity ? [hp.entity] : []), hp_power: hp.power || '', hp_temp: hp.temperature || '', hp_entities: ids(hp.entities) };
   const w = c.water_heater || {}; d.water_heater = { wh_name: w.name || '', wh_power: w.power || '', wh_temp: w.temperature || '', wh_entities: ids(w.entities) };
   const si = c.solar_info || {}; d.solar_info = { si_today: si.today || '', si_month: si.month || '', si_year: si.year || '', si_total: si.total || '', si_savings: si.savings || '', si_price: si.price, si_entities: ids(si.entities) };
-  const gi = c.grid_info || {}; d.grid_info = { gi_day: gi.day || '', gi_hp: gi.hp || '', gi_hc: gi.hc || '', gi_cost: gi.cost || '', gi_export: gi.export || '', gi_period: gi.period || '', gi_entities: ids(gi.entities) };
+  const gi = c.grid_info || {}; d.grid_info = { gi_limit: gi.limit != null ? +gi.limit : 0, gi_alert: gi.alert != null ? +gi.alert : 90, gi_sound: gi.sound !== false, gi_day: gi.day || '', gi_hp: gi.hp || '', gi_hc: gi.hc || '', gi_cost: gi.cost || '', gi_export: gi.export || '', gi_period: gi.period || '', gi_entities: ids(gi.entities) };
   const v = c.vehicle || {}; d.vehicle = { v_show: v.show !== false, v_image: v.image || '', v_size: v.size != null ? v.size : 100, v_x: v.x || 0, v_y: v.y || 0, v_flip: !!v.flip, v_entities: ids(v.entities) };
+  const tp = Object.assign({}, c.temperatures || {}); if ('house' in tp) { tp.house_t = tp.house; delete tp.house; } d.temperatures = tp;
   const im = c.images || {}; d.images = {}; PHOTOS.forEach(k => { d.images['img_' + k] = im[k] || ''; });
   return d;
 }
 function fromForm(d, type, prev) {
   const c = { type }, bats = []; prev = prev || {};
   Object.keys(d).forEach(k => {
-    if (k === 'type') return;
+    if (k === 'type' || k === 'charger' || k === 'pool' || k === 'battery_panel') return;
     if (/^bat[1-8]$/.test(k)) { const b = clean(d[k]); if (b) bats[+k.slice(3) - 1] = b; return; }
     if (k === 'fullscreen_button' || k === 'effects') { if (d[k] === false) c[k] = false; return; }
     if (k === 'brand') { if (d[k] && d[k] !== 'zendure') c.brand = d[k]; return; }
     if (k === 'scene') { if (d[k] && d[k] !== 'auto') c.scene = d[k]; return; }
     if (k === 'brand_text') { const v = (d[k] || '').trim(); if (v) c[k] = v; return; }
-    if (k === 'entities' || k === 'solcast' || k === 'temperatures' || k === 'tariffs') { const v = clean(d[k]); if (v) c[k] = v; return; }
+    if (k === 'temperatures') { const t = Object.assign({}, d[k] || {}); if ('house_t' in t) { t.house = t.house_t; delete t.house_t; } const v = clean(t); if (v) c[k] = v; return; }
+    if (k === 'entities' || k === 'solcast' || k === 'tariffs') { const v = clean(d[k]); if (v) c[k] = v; return; }
     if (k === 'images') { const f = d[k] || {}, o = {}; PHOTOS.forEach(p => { const v = String(f['img_' + p] || '').trim(); if (v) o[p] = v; }); if (Object.keys(o).length) c.images = o; return; }
     if (k === 'vehicle') {
       const f = d[k] || {}, v = {}; if (f.v_show === false) v.show = false; const im = String(f.v_image || '').trim(); if (im) v.image = im;
@@ -696,7 +958,7 @@ function fromForm(d, type, prev) {
       const e = keep(prev.heating && prev.heating.entities, f.hp_entities); if (e.length) w.entities = e; if (Object.keys(w).length) c.heating = w; return;
     }
     if (k === 'water_heater') {
-      const f = d[k] || {}, w = clean({ name: (f.wh_name || '').trim(), power: f.wh_power, temperature: f.wh_temp }) || {};
+      const f = d[k] || {}, w = Object.assign({}, prev.water_heater || {}); ['name', 'power', 'temperature', 'entities'].forEach(x => delete w[x]); Object.assign(w, clean({ name: (f.wh_name || '').trim(), power: f.wh_power, temperature: f.wh_temp }) || {});
       const e = keep(prev.water_heater && prev.water_heater.entities, f.wh_entities); if (e.length) w.entities = e; if (Object.keys(w).length) c.water_heater = w; return;
     }
     if (k === 'solar_info') {
@@ -705,26 +967,170 @@ function fromForm(d, type, prev) {
     }
     if (k === 'grid_info') {
       const f = d[k] || {}, g = clean({ day: f.gi_day, hp: f.gi_hp, hc: f.gi_hc, cost: f.gi_cost, export: f.gi_export, period: f.gi_period }) || {};
+      if (+f.gi_limit >= 3) { g.limit = +f.gi_limit; if (f.gi_alert != null && +f.gi_alert !== 90) g.alert = +f.gi_alert; if (f.gi_sound === false) g.sound = false; }
       const e = keep(prev.grid_info && prev.grid_info.entities, f.gi_entities); if (e.length) g.entities = e; if (Object.keys(g).length) c.grid_info = g; return;
     }
     if (d[k] !== '' && d[k] != null && d[k] !== false) c[k] = d[k];
   });
   if (bats.some(Boolean)) c.batteries = bats.filter(Boolean);
+  ['charger', 'pool', 'battery_panel'].forEach(k => { if (prev[k]) c[k] = prev[k]; });
   return c;
 }
+/* ── Éditeur visuel des panneaux de commandes (batteries, chauffe-eau, borne, piscine) ── commun aux deux cartes */
+const XCE_L = {
+  entity: "Entité", name: "Nom affiché", state_entity: "Valeur affichée sur le bouton (ex. durée du forçage)", unit: "Unité", step: "Pas", min: "Minimum", max: "Maximum",
+  voltage: "Tension (230 = afficher en ampères)", presets: "Boutons rapides (ex. 0, 2400, 4800)", confirm: "Demander confirmation (texte)", readonly: "Simple voyant (non cliquable)", sub: "Petit texte sous le nom",
+  title: "Titre de la rubrique", toggle: "Interrupteur de la rubrique (ex. planning activé)", start: "Début (input_datetime)", end: "Fin (input_datetime)",
+  status_entity: "État de la borne", power_entity: "Puissance de la borne (W)", info: "Valeurs affichées en haut", state_entity_p: "En marche (pompe, facultatif)",
+  soc: "Batterie (%)", range: "Autonomie (km)", charging: "En charge", plug: "Branchement", time_left: "Temps de charge restant", opt: "Options"
+};
+const XCE_H = { presets: "Séparés par des virgules", voltage: "Pour une borne : la valeur en W est montrée en A", state_entity: "0 = OFF, sinon la valeur (ex. 30 min)", toggle: "Bouton Activé / Désactivé à côté du titre" };
+const xceE = (dom) => ({ entity: dom ? { domain: dom } : {} });
+const XCE_CTL = [
+  { type: "grid", name: "", schema: [{ name: "entity", selector: xceE() }, { name: "name", selector: { text: {} } }] },
+  { type: "expandable", name: "opt", title: "Options", schema: [
+    { type: "grid", name: "", schema: [{ name: "state_entity", selector: xceE() }, { name: "unit", selector: { text: {} } },
+      { name: "step", selector: { number: { mode: "box", step: "any" } } }, { name: "voltage", selector: { number: { mode: "box", min: 0, max: 400 } } },
+      { name: "min", selector: { number: { mode: "box", step: "any" } } }, { name: "max", selector: { number: { mode: "box", step: "any" } } }] },
+    { name: "presets", selector: { text: {} } }, { type: "grid", name: "", schema: [{ name: "confirm", selector: { text: {} } }, { name: "sub", selector: { text: {} } }] },
+    { name: "readonly", selector: { boolean: {} } }] }];
+const XCE_SLOT = [{ type: "grid", name: "", schema: [{ name: "name", selector: { text: {} } }, { name: "start", selector: xceE("input_datetime") }, { name: "end", selector: xceE("input_datetime") }] }];
+const XCE_CAR = [{ type: "grid", name: "", schema: [{ name: "name", selector: { text: {} } }, { name: "soc", selector: xceE("sensor") }, { name: "range", selector: xceE("sensor") },
+  { name: "charging", selector: xceE() }, { name: "plug", selector: xceE() }, { name: "time_left", selector: xceE("sensor") }] }];
+const XCE_OPT = ["state_entity", "unit", "step", "voltage", "min", "max", "presets", "confirm", "sub", "readonly"];
+/* modèle interne : { head: {...}, sections: [{ title, toggle, controls: [...], slots: [...] }], cars: [...] } */
+function xceIn(v, kind) {
+  v = v || {}; const head = {}, M = { head, sections: [], cars: (Array.isArray(v.cars) ? v.cars : []).map((c) => Object.assign({}, c)) };
+  ["name", "status_entity", "power_entity", "state_entity"].forEach((k) => { if (v[k]) head[k] = v[k]; });
+  if (kind === "charger") { head.info = (Array.isArray(v.info) ? v.info : []).map((x) => (typeof x === "string" ? x : x.entity)).filter(Boolean); M.status_map = v.status_map; M.charging_min = v.charging_min; }
+  const ctl = (a) => (Array.isArray(a) ? a : []).map((x) => (typeof x === "string" ? { entity: x } : Object.assign({}, x)));
+  if (Array.isArray(v.controls) && v.controls.length) M.sections.push({ title: "", toggle: "", controls: ctl(v.controls), slots: [] });
+  (Array.isArray(v.sections) ? v.sections : []).forEach((s) => M.sections.push({ title: s.title || "", toggle: s.toggle || "", controls: ctl(s.controls), slots: (Array.isArray(s.slots) ? s.slots : []).map((x) => Object.assign({}, x)) }));
+  M.keep = {}; Object.keys(v).forEach((k) => { if (["name", "status_entity", "power_entity", "state_entity", "info", "controls", "sections", "cars", "status_map", "charging_min"].indexOf(k) < 0) M.keep[k] = v[k]; });
+  return M;
+}
+function xceOut(M, kind) {
+  const o = Object.assign({}, M.keep || {}), h = M.head || {};
+  ["name", "status_entity", "power_entity", "state_entity"].forEach((k) => { if (h[k]) o[k] = h[k]; });
+  if (kind === "charger") {
+    if (Array.isArray(h.info) && h.info.length) o.info = h.info.map((e) => ({ entity: e }));
+    if (M.status_map) o.status_map = M.status_map; if (M.charging_min) o.charging_min = M.charging_min;
+  }
+  const clean = (x) => { const r = {}; Object.keys(x).forEach((k) => { const v = x[k]; if (v === "" || v == null || v === false || (Array.isArray(v) && !v.length)) return; r[k] = v; }); return r; };
+  const S = M.sections.map((s) => { const r = clean({ title: s.title, toggle: s.toggle, controls: s.controls.map(clean).filter((x) => x.entity), slots: s.slots.map(clean).filter((x) => x.start || x.end) }); return r; })
+    .filter((s) => (s.controls && s.controls.length) || (s.slots && s.slots.length) || s.toggle);
+  if (S.length === 1 && !S[0].title && !S[0].toggle && !S[0].slots && kind === "water_heater") o.controls = S[0].controls;
+  else if (S.length) o.sections = S;
+  const C = M.cars.map(clean).filter((c) => c.soc || c.range || c.name); if (C.length) o.cars = C;
+  return Object.keys(o).length ? o : null;
+}
+class XcPanelEditor extends HTMLElement {
+  set hass(h) { this._h = h; this.querySelectorAll("ha-form").forEach((f) => { f.hass = h; }); }
+  setup(kind, value, onChange) { this._k = kind; this._M = xceIn(value, kind); this._cb = onChange; this._draw(); }
+  _emit() { if (this._cb) this._cb(xceOut(this._M, this._k)); }
+  _form(schema, data, set) {
+    const f = document.createElement("ha-form"); f.hass = this._h; f.schema = schema; f.data = data;
+    f.computeLabel = (s) => XCE_L[s.name] || s.title || s.name; f.computeHelper = (s) => XCE_H[s.name] || "";
+    f.addEventListener("value-changed", (e) => { e.stopPropagation(); f.data = e.detail.value; set(e.detail.value); this._emit(); });
+    return f;
+  }
+  _btns(list, i, redraw) {
+    const d = document.createElement("div"); d.className = "xce-b";
+    [["↑", () => { if (i > 0) { const t = list[i - 1]; list[i - 1] = list[i]; list[i] = t; } }], ["↓", () => { if (i < list.length - 1) { const t = list[i + 1]; list[i + 1] = list[i]; list[i] = t; } }], ["✕", () => list.splice(i, 1)]]
+      .forEach(([t, fn]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.title = t === "✕" ? "Supprimer" : "Déplacer"; b.onclick = () => { fn(); this._emit(); redraw(); }; d.appendChild(b); });
+    return d;
+  }
+  _add(label, fn) { const b = document.createElement("button"); b.type = "button"; b.className = "xce-add"; b.textContent = "+ " + label; b.onclick = () => { fn(); this._emit(); this._draw(); }; return b; }
+  _draw() {
+    const M = this._M, k = this._k; this.innerHTML = "";
+    const st = document.createElement("style");
+    st.textContent = ".xce-box{border:1px solid var(--divider-color,#444);border-radius:10px;padding:8px 10px;margin:8px 0}.xce-box.sec{background:rgba(127,127,127,.06)}"
+      + ".xce-row{display:flex;gap:6px;align-items:flex-start;border-top:1px dashed var(--divider-color,#444);padding-top:6px;margin-top:6px}.xce-row>ha-form{flex:1;min-width:0}"
+      + ".xce-b{display:flex;gap:4px;flex:none;padding-top:6px}.xce-b button,.xce-add{cursor:pointer;border:1px solid var(--divider-color,#555);background:var(--secondary-background-color,#2a2a2a);color:var(--primary-text-color);border-radius:8px;padding:4px 9px;font:inherit}"
+      + ".xce-add{margin:6px 6px 0 0}.xce-t{font-weight:600;margin:6px 0 2px;display:flex;justify-content:space-between;align-items:center}.xce-n{font-size:12px;color:var(--secondary-text-color);margin:2px 0 6px}";
+    this.appendChild(st);
+    const headS = k === "charger" ? [{ name: "name", selector: { text: {} } }, { type: "grid", name: "", schema: [{ name: "status_entity", selector: xceE() }, { name: "power_entity", selector: xceE("sensor") }] }, { name: "info", selector: { entity: { multiple: true } } }]
+      : k === "pool" ? [{ type: "grid", name: "", schema: [{ name: "name", selector: { text: {} } }, { name: "state_entity", selector: xceE() }] }] : [{ name: "name", selector: { text: {} } }];
+    const hl = (s) => s.name === "state_entity" && k === "pool" ? XCE_L.state_entity_p : XCE_L[s.name] || s.name;
+    if (k !== "water_heater") { const hf = this._form(headS, M.head, (v) => { M.head = v; }); hf.computeLabel = hl; this.appendChild(hf); }
+    const n = document.createElement("div"); n.className = "xce-n";
+    n.textContent = "Chaque commande s'adapte à son entité : script = bouton Lancer, interrupteur = bascule, nombre = − / +, liste = boutons, input_datetime = heure, timer = temps restant.";
+    this.appendChild(n);
+    M.sections.forEach((s, si) => {
+      const box = document.createElement("div"); box.className = "xce-box sec";
+      const t = document.createElement("div"); t.className = "xce-t"; t.textContent = "Rubrique " + (si + 1) + (s.title ? " · " + s.title : ""); t.appendChild(this._btns(M.sections, si, () => this._draw())); box.appendChild(t);
+      box.appendChild(this._form([{ type: "grid", name: "", schema: [{ name: "title", selector: { text: {} } }, { name: "toggle", selector: xceE() }] }], { title: s.title, toggle: s.toggle }, (v) => { s.title = v.title || ""; s.toggle = v.toggle || ""; }));
+      s.controls.forEach((c, ci) => {
+        const r = document.createElement("div"); r.className = "xce-row";
+        const data = { entity: c.entity || "", name: c.name || "", opt: {} };
+        XCE_OPT.forEach((o) => { if (c[o] != null) data.opt[o] = o === "presets" ? (Array.isArray(c[o]) ? c[o].join(", ") : String(c[o])) : c[o]; });
+        r.appendChild(this._form(XCE_CTL, data, (v) => {
+          const keep = {}; Object.keys(c).forEach((x) => { if (x !== "entity" && x !== "name" && XCE_OPT.indexOf(x) < 0) keep[x] = c[x]; });
+          Object.keys(c).forEach((x) => delete c[x]); Object.assign(c, keep, { entity: v.entity || "", name: v.name || "" });
+          const op = v.opt || {}; XCE_OPT.forEach((o) => { const val = op[o]; if (val === "" || val == null || val === false) return;
+            c[o] = o === "presets" ? String(val).split(/[,;\s]+/).map(Number).filter((x) => isFinite(x)) : val; });
+          if (Array.isArray(c.presets) && !c.presets.length) delete c.presets;
+        }));
+        r.appendChild(this._btns(s.controls, ci, () => this._draw())); box.appendChild(r);
+      });
+      s.slots.forEach((sl, li) => {
+        const r = document.createElement("div"); r.className = "xce-row";
+        r.appendChild(this._form(XCE_SLOT, { name: sl.name || "", start: sl.start || "", end: sl.end || "" }, (v) => { Object.assign(sl, { name: v.name || "", start: v.start || "", end: v.end || "" }); }));
+        r.appendChild(this._btns(s.slots, li, () => this._draw())); box.appendChild(r);
+      });
+      box.appendChild(this._add("Commande", () => s.controls.push({ entity: "" })));
+      box.appendChild(this._add("Plage horaire", () => s.slots.push({ name: "", start: "", end: "" })));
+      this.appendChild(box);
+    });
+    this.appendChild(this._add("Rubrique", () => M.sections.push({ title: "", toggle: "", controls: [{ entity: "" }], slots: [] })));
+    if (k === "charger") {
+      const t = document.createElement("div"); t.className = "xce-t"; t.textContent = "Voitures"; this.appendChild(t);
+      M.cars.forEach((c, i) => { const r = document.createElement("div"); r.className = "xce-row";
+        r.appendChild(this._form(XCE_CAR, Object.assign({}, c), (v) => { Object.keys(c).forEach((x) => delete c[x]); Object.assign(c, v); }));
+        r.appendChild(this._btns(M.cars, i, () => this._draw())); this.appendChild(r); });
+      this.appendChild(this._add("Voiture", () => M.cars.push({ name: "" })));
+    }
+  }
+}
+if (!customElements.get("xc-panel-editor")) customElements.define("xc-panel-editor", XcPanelEditor);
+const XC_PANELS = [["battery_panel", "Batteries : réglages (mode, puissances, seuils, planning)", "mdi:battery-sync"], ["water_heater", "Chauffe-eau : commandes (scripts, forçage)", "mdi:water-boiler"],
+  ["charger", "Borne de recharge", "mdi:ev-station"], ["pool", "Piscine", "mdi:pool"]];
+/* fabrique un éditeur pour une clé de la configuration ; get() lit la config courante, put(valeur) l'écrit */
+function xcEditorFor(hass, key, get, put) {
+  const ed = document.createElement("xc-panel-editor"); ed.hass = hass;
+  const cur = get() || {};
+  const val = key === "water_heater" ? { name: cur.panel_name, controls: cur.controls, sections: cur.sections } : cur;
+  ed.setup(key, val, (v) => {
+    if (key === "water_heater") { const w = Object.assign({}, get() || {}); delete w.controls; delete w.sections; if (v) { if (v.controls) w.controls = v.controls; if (v.sections) w.sections = v.sections; } put(Object.keys(w).length ? w : null); }
+    else put(v);
+  });
+  return ed;
+}
+
 class BiwaireMaisonCardEditor extends HTMLElement {
-  setConfig(c) { this._cfg = c; this._render(); }
-  set hass(h) { this._h = h; if (this._f) this._f.hass = h; else this._render(); }
+  setConfig(c) { const ext = !this._mine; this._mine = false; this._cfg = c; if (ext && this._xw) { this._xw.remove(); this._xw = null; } this._render(); }
+  set hass(h) { this._h = h; if (this._f) { this._f.hass = h; this.querySelectorAll('xc-panel-editor').forEach(e => { e.hass = h; }); } else this._render(); }
+  _xce() {
+    if (this._xw || !this._h) return; const w = this._xw = document.createElement('div');
+    const t = document.createElement('div'); t.style.cssText = 'margin:18px 0 4px;font-weight:600'; t.textContent = 'Commandes dans les fenêtres (toucher une tuile)'; w.appendChild(t);
+    XC_PANELS.forEach(([key, title]) => {
+      const p = document.createElement('ha-expansion-panel'); p.outlined = true; p.header = title; p.style.cssText = 'display:block;margin-top:8px';
+      const ed = xcEditorFor(this._h, key, () => this._cfg[key], v => { const c = Object.assign({}, this._cfg); if (v) c[key] = v; else delete c[key]; this._cfg = c; this._mine = true;
+        this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: c }, bubbles: true, composed: true })); });
+      const box = document.createElement('div'); box.style.padding = '0 12px 12px'; box.appendChild(ed); p.appendChild(box); w.appendChild(p);
+    });
+    this.appendChild(w);
+  }
   _render() {
     if (!this._h || !this._cfg) return;
     if (!this._f) {
       this._f = document.createElement('ha-form'); this._f.computeLabel = s => LBL[s.name] || s.title || s.name; this._f.computeHelper = s => HELP[s.name] || '';
-      this._f.addEventListener('value-changed', e => { e.stopPropagation(); this._cfg = fromForm(e.detail.value, this._cfg.type, this._cfg); this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._cfg }, bubbles: true, composed: true })); });
+      this._f.addEventListener('value-changed', e => { e.stopPropagation(); this._cfg = fromForm(e.detail.value, this._cfg.type, this._cfg); this._mine = true; this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._cfg }, bubbles: true, composed: true })); });
       const n = document.createElement('div'); n.style.cssText = 'padding:4px 0 12px;font-size:13px;color:var(--secondary-text-color)';
-      n.textContent = 'Solaire, réseau, batteries Zendure ou Izypower, météo et Solcast sont détectés automatiquement. La photo suit la météo et l\'heure. Ajoutez si besoin le chauffe-eau, le chauffage et la photo de votre véhicule.';
+      n.textContent = 'Solaire, réseau, batteries Zendure ou Izypower, météo et Solcast sont détectés automatiquement. La photo suit la météo et l\'heure. Ajoutez si besoin le chauffe-eau, le chauffage et la photo de votre véhicule. Commandes du chauffe-eau, borne et piscine : en YAML (water_heater.controls, charger, pool), voir le README.';
       this.append(n, this._f);
     }
-    this._f.hass = this._h; this._f.schema = SCHEMA; this._f.data = toForm(this._cfg);
+    this._f.hass = this._h; this._f.schema = SCHEMA; this._f.data = toForm(this._cfg); this._xce();
   }
 }
 customElements.define('biwaire-maison-card-editor', BiwaireMaisonCardEditor);

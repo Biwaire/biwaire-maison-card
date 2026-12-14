@@ -53,9 +53,141 @@ Un flux sous 10 W disparaît.
 
 ## Les tuiles
 
-Solaire, Maison, Batteries, Extérieur, Réseau, Voiture (si renseignée), **ECS** et **Chauffage / PAC** (en option, une ou plusieurs zones). Toucher une tuile (ou une pastille sur la photo) ouvre son panneau : détails, prévisions Solcast, HP / HC, consigne, mode et préréglage du chauffage…
+**Changer l'ordre** : appui long sur une tuile du haut, puis glisse-la à gauche ou à droite. Les tuiles restent alignées et l'ordre est retenu sur l'appareil. Pour imposer un ordre partout : `tile_order: [sol, bat, grd, hou, ext, ev, ecs, pac, pool]` · pour bloquer : `move_tiles: false`.
+
+Solaire, Maison, Batteries, Extérieur, Réseau, Voiture ou **Borne** (si renseignée), **ECS**, **Chauffage / PAC** et **Piscine** (en option, une ou plusieurs zones). Toucher une tuile (ou une pastille sur la photo) ouvre son panneau : détails, prévisions Solcast, HP / HC, consigne, mode et préréglage du chauffage…
 
 ![Panneau chauffage](images/apercu-chauffage.png)
+
+## Batteries, chauffe-eau, borne et piscine
+
+La fenêtre des **batteries** accueille tes réglages (mode de gestion, puissances max, seuils, planning de recharge, LED, off-grid), celle du **chauffe-eau** tes scripts et interrupteurs, la tuile **Voiture** devient **Borne** avec toutes ses commandes, et une tuile **Piscine** apparaît.
+
+Quatre panneaux de commande, **tout se règle dans l'éditeur visuel** (rubrique « 🏠 Panneau Maison » ou « Batteries, chauffe-eau, borne et piscine ») : ajoute une commande, choisis l'entité, son nom, et dans « Options » l'unité, le pas, la tension (pour afficher des ampères), les boutons rapides, la confirmation… Les flèches ↑ ↓ changent l'ordre. Le YAML reste possible :
+
+- **Batteries** (`battery_panel`) : mode de gestion, puissances max avec boutons rapides, seuils, planning de recharge, LED et off-grid.
+- **Chauffe-eau** : tes scripts (forçage, arrêt, programme), avec l'état du forçage en cours, et tes interrupteurs.
+- **Borne** : état de la borne, intensité réglable en ampères, marche / arrêt, mode, sources d'énergie, modes autorisés, planning et tes voitures.
+- **Piscine** : pompe automatique avec sa plage horaire, marche forcée avec durée et temps restant.
+
+Chaque commande s'affiche selon son type d'entité :
+
+| Entité | Affichage |
+|---|---|
+| `script`, `scene`, `button` | bouton ▶ « Lancer » (`confirm:` demande une confirmation, `state_entity:` affiche une valeur, ex. la durée du forçage) |
+| `input_boolean`, `switch`, `light`, `automation` | interrupteur (`readonly: true` = simple voyant) |
+| `input_number`, `number` | − valeur + (`voltage: 230` affiche des ampères, `min` / `max` / `step` / `unit`, `presets: [0, 2400]` ajoute des boutons rapides) |
+| `input_select`, `select` | un bouton par choix (`labels:` pour renommer) |
+| `input_datetime` | heure modifiable |
+| `timer` | temps restant |
+| autre (`sensor`…) | valeur, et sa fiche au toucher |
+
+```yaml
+battery_panel:
+  sections:
+    - title: Mode de gestion
+      controls:
+        - entity: input_select.xxx_mode_batteries
+    - title: Puissances maximales
+      controls:
+        - entity: number.xxx_max_charge_power
+          name: Puissance de charge max
+          step: 50
+          presets: [50, 2400, 4800]
+    - title: Planning de recharge
+      toggle: input_boolean.xxx_planning_recharge
+      controls:
+        - entity: input_number.xxx_recharge_puissance
+          name: Puissance planifiée
+      slots:
+        - name: Nuit
+          start: input_datetime.xxx_debut_nuit
+          end: input_datetime.xxx_fin_nuit
+water_heater:
+  controls:
+    - entity: script.xxx_forcage_palier
+      name: Forçage par palier
+      state_entity: input_number.xxx_force_duree   # 0 = OFF, sinon « 30 min »
+      unit: min
+    - entity: script.xxx_forcage_off
+      name: Arrêter le forçage
+    - entity: script.xxx_programme
+      name: Programme 14h34 → 17h04
+      confirm: Lancer le programme ?
+    - entity: input_boolean.xxx_forcage_nuit
+      name: Forçage nuit
+charger:
+  name: Borne
+  status_entity: sensor.xxx_etat_de_charge         # Débranchée, Branchée, En charge…
+  power_entity: sensor.xxx_puissance               # au-dessus de 100 W : « En charge »
+  info:
+    - entity: sensor.xxx_energie
+      name: Énergie
+  sections:
+    - controls:
+        - entity: number.xxx_puissance_maximale_de_charge
+          name: Intensité
+          voltage: 230
+          min: 6
+          max: 32
+        - entity: switch.xxx_demarrer_la_recharge
+          name: Recharge
+        - entity: select.xxx_mode_de_controle
+          name: Mode
+    - title: Modes autorisés
+      controls:
+        - entity: input_boolean.xxx_charge_boost
+          name: Boost
+    - title: Planning
+      toggle: input_boolean.xxx_planning_recharge
+      slots:
+        - name: Nuit
+          start: input_datetime.xxx_debut_nuit
+          end: input_datetime.xxx_fin_nuit
+  cars:
+    - name: Ma voiture
+      soc: sensor.xxx_batterie
+      range: sensor.xxx_autonomie
+      charging: binary_sensor.xxx_en_charge
+      plug: sensor.xxx_etat_du_branchement
+      time_left: sensor.xxx_temps_de_charge_restant
+pool:
+  name: Piscine
+  state_entity: switch.xxx_pompe                   # facultatif
+  sections:
+    - title: Pompe automatique
+      controls:
+        - entity: input_boolean.xxx_piscine_auto
+          name: Mode automatique
+      slots:
+        - name: Plage
+          start: input_datetime.xxx_piscine_debut
+          end: input_datetime.xxx_piscine_fin
+    - title: Marche forcée
+      controls:
+        - entity: input_boolean.xxx_piscine_forcee
+          name: Marche forcée
+        - entity: input_number.xxx_piscine_duree
+          name: Durée
+        - entity: timer.xxx_piscine
+          name: Temps restant
+```
+
+## Puissance souscrite et dépassements
+
+Dans l'éditeur, rubrique **Tuile Réseau** : règle ta **puissance souscrite** de 3 à 22 kW et le seuil d'alerte (90 % par défaut).
+
+- Au-dessus du seuil d'alerte, la tuile **Réseau** passe en **orange**.
+- Au-delà de la puissance souscrite, elle **clignote en rouge** : « ⚠ Dépassement · 9,4 / 9 kW ».
+- **Alerte sonore** : un triple bip au début du dépassement, puis toutes les 30 s tant qu'il dure. « 🔇 Couper le son » dans la fenêtre Réseau le coupe jusqu'à la fin du dépassement, « 🔔 Tester le son » le fait entendre. Désactivable dans l'éditeur (`sound: false`). Le son sort de l'appareil où la carte est ouverte, après au moins un toucher sur la page (règle des navigateurs).
+- La fenêtre Réseau montre la jauge, le nombre de dépassements du jour, le dernier, et le pic le plus haut. Cet historique est **retenu sur l'appareil** (même après fermeture) et s'efface d'un bouton.
+
+```yaml
+grid_info:
+  limit: 9      # kW
+  alert: 90     # %
+  sound: true   # alerte sonore
+```
 
 ## Les batteries
 
