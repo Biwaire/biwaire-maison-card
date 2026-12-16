@@ -53,9 +53,9 @@ Un flux sous 10 W disparaît.
 
 ## Les tuiles
 
-**Changer l'ordre** : appui long sur une tuile du haut, puis glisse-la à gauche ou à droite. Les tuiles restent alignées et l'ordre est retenu sur l'appareil. Pour imposer un ordre partout : `tile_order: [sol, bat, grd, hou, ext, ev, ecs, pac, pool, cam]` · pour bloquer : `move_tiles: false`.
+**Changer l'ordre** : appui long sur une tuile du haut, puis glisse-la à gauche ou à droite. Les tuiles restent alignées et l'ordre est retenu sur l'appareil. Pour imposer un ordre partout : `tile_order: [sol, bat, grd, hou, ext, ev, ev2, ecs, pac, pool, cam]` · pour bloquer : `move_tiles: false`.
 
-Solaire, Maison, Batteries, Extérieur, Réseau, Voiture ou **Borne** (si renseignée), **ECS**, **Chauffage / PAC** et **Piscine** (en option, une ou plusieurs zones). Toucher une tuile (ou une pastille sur la photo) ouvre son panneau : détails, prévisions Solcast, HP / HC, consigne, mode et préréglage du chauffage…
+Solaire, Maison, Batteries, Extérieur, Réseau, Voiture ou **Borne** (si renseignée), **seconde voiture** (en option), **ECS**, **Chauffage / PAC** et **Piscine** (en option, une ou plusieurs zones). Toucher une tuile (ou une pastille sur la photo) ouvre son panneau : détails, prévisions Solcast, HP / HC, consigne, mode et préréglage du chauffage…
 
 ![Panneau chauffage](images/apercu-chauffage.png)
 
@@ -171,6 +171,22 @@ pool:
           name: Durée
         - entity: timer.xxx_piscine
           name: Temps restant
+```
+
+## Seconde voiture
+
+Dans l'éditeur, rubrique **Seconde voiture** : choisis la batterie, l'autonomie, la puissance de recharge ou l'état « En charge ». Une seconde tuile apparaît à côté de la première ; un appui ouvre son panneau.
+
+```yaml
+car2:
+  name: Voiture 2
+  soc: sensor.xxx_batterie
+  range: sensor.xxx_autonomie
+  power: sensor.xxx_puissance_recharge
+  charging: binary_sensor.xxx_en_charge
+  plug: sensor.xxx_etat_du_branchement
+  time_left: sensor.xxx_temps_de_charge_restant
+  lock: lock.xxx_voiture
 ```
 
 ## Caméras
