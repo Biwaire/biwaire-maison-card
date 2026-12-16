@@ -136,7 +136,7 @@ svg.flows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;o
  background:linear-gradient(165deg,rgba(14,36,76,.97),rgba(6,16,36,.98));border:1.5px solid rgba(110,215,255,.8);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 18px rgba(50,170,255,.45)}
 #pop .hd{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800;margin-bottom:6px}#pop .hd svg{width:36px;height:36px;flex:none}#pop .hd small{font-size:15px;font-weight:600;color:#9fd4ff}
 #pop .cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:6px 0}#pop .cam{position:relative;cursor:pointer;border-radius:10px;overflow:hidden;background:#06101f;aspect-ratio:16/9;border:1px solid rgba(127,196,255,.3)}#pop .cam img{width:100%;height:100%;object-fit:cover;display:block}#pop .cam span{position:absolute;left:0;right:0;bottom:0;padding:4px 10px;font-size:15px;font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.75))}#pop .cam .no{padding:30px 10px;text-align:center}
-#kpi.n10 .kp{padding:8px 5px;gap:4px}#kpi.n10 .kp svg{width:28px;height:28px}#kpi.n10 .kp b{font-size:23px}#kpi.n10 .kp small{font-size:14px}#kpi.n10 .kp span{font-size:12px}
+#kpi.n10 .kp{padding:8px 5px;gap:4px}#kpi.n10 .kp svg{width:28px;height:28px}#kpi.n10 .kp b{font-size:23px}#kpi.n10 .kp small{font-size:14px}#kpi.n10 .kp span{font-size:12px}#kpi.n11 .kp{padding:7px 4px;gap:3px}#kpi.n11 .kp svg{width:24px;height:24px}#kpi.n11 .kp b{font-size:21px}#kpi.n11 .kp small{font-size:13px}#kpi.n11 .kp span{font-size:11px}
 #pop .x{margin-left:auto;font-size:30px;line-height:1;cursor:pointer;padding:2px 8px;color:#9fd4ff}
 #pop .sum{display:flex;gap:10px;margin:4px 0 8px}#pop .sum div{flex:1;background:rgba(40,110,190,.2);border-radius:10px;padding:6px 10px;font-size:15px;color:#a9cdee}#pop .sum div[data-id]{cursor:pointer}#pop .sum b{display:block;font-size:25px;color:#fff}
 #pop .set{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0 10px}#pop .set b{font-size:40px;min-width:150px;text-align:center}#pop .set small{display:block;font-size:13px;color:#9fd4ff;font-weight:600}
@@ -566,6 +566,7 @@ class BiwaireMaisonCard extends HTMLElement {
     const c = this._c, e = c.entities || {}, wh = c.water_heater || {}, hp = c.heating || {};
     const K = ['sol', 'hou', 'bat', 'ext', 'grd'];
     if (e.ev || e.ev_soc || e.ev_range || xcHas(c.charger)) K.push('ev');
+    if (this._car2()) K.push('ev2');
     if (wh.power || wh.temperature) K.push('ecs');
     if (hp.entity || hp.power || hp.temperature) K.push('pac');
     if (xcHas(c.pool)) K.push('pool');
@@ -573,6 +574,11 @@ class BiwaireMaisonCard extends HTMLElement {
     const ord = Array.isArray(c.tile_order) && c.tile_order.length ? c.tile_order : this._ordLoad();
     if (ord && ord.length) { const ix = k => { const i = ord.indexOf(k); return i < 0 ? 99 + K.indexOf(k) : i; }; K.sort((a, b) => ix(a) - ix(b)); }
     return K;
+  }
+  _car2() { const v = this._c.car2 || {}; return v.soc || v.range || v.power || v.charging ? v : null; }
+  _car2Data() {
+    const v = this._c.car2 || {}, pw = v.power ? Math.max(0, this._num(v.power) || 0) : null, st = this._st(v.charging);
+    return { soc: this._num(v.soc), range: this._num(v.range), pw, on: (pw != null && pw > 50) || !!(st && st.state === 'on') };
   }
   _cams() { return (Array.isArray(this._c.cameras) ? this._c.cameras : []).map(x => typeof x === 'string' ? { entity: x } : x).filter(x => x && x.entity); }
   _ordKey() { return 'biwaire-maison-card-ordre-' + ((this._c && this._c.title) || location.pathname); }
@@ -630,6 +636,9 @@ class BiwaireMaisonCard extends HTMLElement {
           return { n: cg.name || 'Borne', ic: IC.car, v: ch ? fw(pw) : so != null ? Math.round(so) + ' %' : '—', col: ch ? '#38bdf8' : '#fff', s: lab }; }
       } return { n: 'Voiture', ic: IC.car, v: D.evSoc != null ? Math.round(D.evSoc) + ' %' : D.ev > 50 ? fw(D.ev) : '—', col: D.ev > 50 ? '#38bdf8' : '#fff',
         s: D.ev > 50 ? 'En charge ' + fw(D.ev) : D.evRange != null ? Math.round(D.evRange) + ' km' : 'Pas en charge' };
+      case 'ev2': { const v = c.car2 || {}, d = this._car2Data(), kw = d.pw != null && d.pw > 50 ? fw(d.pw) : null;
+        return { n: v.name || 'Voiture 2', ic: IC.car, v: d.soc != null ? Math.round(d.soc) + ' %' : kw || (d.range != null ? Math.round(d.range) + ' km' : '—'), col: d.on ? '#38bdf8' : '#fff',
+          s: d.on ? 'En charge' + (kw ? ' ' + kw : '') : d.range != null && d.soc != null ? Math.round(d.range) + ' km' : 'Pas en charge' }; }
       case 'ecs': {
         const p = wh.power ? this._num(wh.power) : null, t = this._temp(wh.temperature), heat = p != null && p > 20;
         if (wh.power) return { n: wh.name || 'ECS', ic: IC.ecs, v: p == null ? '—' : fw(p), col: heat ? '#ff9a3d' : '#fff', s: (t != null ? fT(t) : '') + (heat ? (t != null ? ' · ' : '') + 'chauffe' : ''), cls: heat ? '' : 'off' };
@@ -659,7 +668,7 @@ class BiwaireMaisonCard extends HTMLElement {
     if (sig !== this._sig || force) {
       this._sig = sig; kpi.style.setProperty('--n', K.length); kpi.className = 'n' + K.length;
       kpi.innerHTML = K.map(k => '<div class="kp" data-k="' + k + '"><i class="ic"></i><div><small></small><b></b><span></span></div><u>▾</u></div>').join('');
-      if (this._open_k && K.indexOf(this._open_k) < 0 && !['ev', 'ecs', 'pac'].includes(this._open_k)) this._open(null);
+      if (this._open_k && K.indexOf(this._open_k) < 0 && !['ev', 'ev2', 'ecs', 'pac'].includes(this._open_k)) this._open(null);
     }
     kpi.querySelectorAll('.kp').forEach(el => {
       const k = el.dataset.k, r = this._tileVal(k, D), ic = el.querySelector('.ic');
@@ -714,6 +723,7 @@ class BiwaireMaisonCard extends HTMLElement {
       h += sum([['En ce moment', fw(D.house), e.house], e.house_energy && ['Consommé aujourd\'hui', fK(this._kwh(e.house_energy)), e.house_energy], ['Autonomie', Math.round(D.auto * 100) + ' %']]);
       h += R('Depuis le solaire', fw(D.fSol)) + R('Depuis les batteries', fw(D.fBat)) + R('Depuis le réseau', fw(D.fGrid));
       if (D.ecs > 20) h += R('dont chauffe-eau', fw(D.ecs), (c.water_heater || {}).power); if (D.pac > 20) h += R('dont chauffage', fw(D.pac), (c.heating || {}).power); if (D.ev > 20) h += R('dont voiture', fw(D.ev), e.ev);
+      const c2 = this._car2(), p2 = c2 && c2.power !== e.ev && c2.power !== (c.charger || {}).power_entity ? this._car2Data().pw : null; if (p2 > 20) h += R('dont ' + es(c2.name || 'voiture 2'), fw(p2), c2.power);
       if (!e.house) h += '<div class="no">Consommation calculée : solaire + réseau − batteries. Un capteur de la maison peut être choisi dans l\'éditeur.</div>';
       return [h];
     }
@@ -767,6 +777,13 @@ class BiwaireMaisonCard extends HTMLElement {
       if (xcHas(c.charger)) h = (e.ev_soc || e.ev ? h : '') + xcHtml(this._h, c.charger, this._xp);
       if (!e.ev_soc && !e.ev && !xcHas(c.charger)) h += '<div class="no">Capteurs de la voiture : éditeur, rubrique « Capteurs ». Photo de votre véhicule : rubrique « Véhicule dans le garage ».</div>';
       return [h, { entities: (c.vehicle || {}).entities }];
+    }
+    if (k === 'ev2') {
+      const v = c.car2 || {}, d = this._car2Data();
+      h += sum([v.soc && ['Batterie', d.soc == null ? '—' : Math.round(d.soc) + ' %', v.soc], v.range && ['Autonomie', d.range == null ? '—' : Math.round(d.range) + ' km', v.range],
+        (v.power || v.charging) && ['Recharge', d.on ? (d.pw != null && d.pw > 50 ? fw(d.pw) : 'en cours') : 'non', v.power || v.charging]]);
+      [['plug', 'Branchement'], ['time_left', 'Temps de charge restant'], ['lock', 'Verrou']].forEach(([x, l]) => { if (v[x] && this._st(v[x])) h += R(l, es(this._fmt(v[x])), v[x]); });
+      return [h, v];
     }
     if (k === 'ecs') {
       const wh = c.water_heater || {}, p = this._num(wh.power), t = this._temp(wh.temperature);
@@ -865,7 +882,8 @@ const LBL = {
   hp_name: 'Nom de la tuile', hp_entity: 'Thermostats / pompes à chaleur (un ou plusieurs)', hp_power: 'Puissance (W)', hp_temp: 'Température intérieure (facultatif)', hp_entities: 'Autres entités (affichées en touchant la tuile)',
   si_today: 'Production du jour (kWh)', si_month: 'Production du mois (kWh)', si_year: 'Production de l\'année (kWh)', si_total: 'Production totale (kWh)', si_savings: 'Économies (€)', si_price: 'Prix du kWh acheté (€/kWh)', si_entities: 'Autres entités',
   gi_day: 'Consommation du jour (kWh)', gi_hp: 'Heures pleines du jour (kWh)', gi_hc: 'Heures creuses du jour (kWh)', gi_cost: 'Coût du jour (€)', gi_export: 'Injection du jour (kWh)', gi_period: 'Période en cours (HP / HC)', gi_entities: 'Autres entités',
-  v_show: 'Afficher un véhicule dans le garage', v_image: 'Photo du véhicule (adresse)', v_size: 'Taille (%)', v_x: 'Décalage horizontal (px)', v_y: 'Décalage vertical (px)', v_flip: 'Retourner (miroir)', v_entities: 'Autres entités du véhicule'
+  v_show: 'Afficher un véhicule dans le garage', v_image: 'Photo du véhicule (adresse)', v_size: 'Taille (%)', v_x: 'Décalage horizontal (px)', v_y: 'Décalage vertical (px)', v_flip: 'Retourner (miroir)', v_entities: 'Autres entités du véhicule',
+  c2_name: 'Nom de la tuile', c2_soc: 'Batterie (%)', c2_range: 'Autonomie (km)', c2_power: 'Puissance de recharge (W)', c2_charging: 'En charge (binary_sensor)', c2_plug: 'Branchement', c2_time_left: 'Temps de charge restant', c2_lock: 'Verrou', c2_entities: 'Autres entités (affichées en touchant la tuile)'
 };
 PHOTOS.forEach(k => { LBL['img_' + k] = 'Photo « ' + SCENES[k].t + ' »'; });
 const HELP = {
@@ -886,6 +904,8 @@ const HELP = {
   hp_power: 'Ex. : sensor.…_pac_puissance', si_price: 'Sert à estimer la valeur de la production si vous n\'avez pas de capteur d\'économies.',
   gi_hp: 'Ex. : sensor.…_hp_today', gi_hc: 'Ex. : sensor.…_hc_today', gi_period: 'Ex. : sensor.…_periode_tarifaire',
   v_image: 'Vide = garage vide. Photo détourée (fond transparent, .png ou .webp) placée dans /config/www/ · Ex. : /local/ma_voiture.png',
+  c2_name: 'Vide = « Voiture 2 ».', c2_soc: 'La tuile apparaît dès qu\'une batterie, une autonomie, une puissance ou « En charge » est choisie.', c2_range: 'Ex. : sensor.xxx_autonomie',
+  c2_power: 'Ex. : sensor.xxx_puissance_recharge', c2_charging: 'Ex. : binary_sensor.xxx_en_charge · utile sans capteur de puissance.',
   v_size: '100 = taille normale du garage.', v_x: 'Négatif = vers la gauche.', v_y: 'Négatif = vers le haut.',
   invert_grid: 'Si l\'achat s\'affiche comme une vente.', invert_bat: 'Inverse le sens de toutes les batteries.'
 };
@@ -909,6 +929,10 @@ const SCHEMA = [
     { type: 'grid', name: '', schema: [{ name: 'v_size', selector: { number: { min: 30, max: 200, step: 1, mode: 'slider', unit_of_measurement: '%' } } }, { name: 'v_flip', selector: { boolean: {} } },
       { name: 'v_x', selector: { number: { min: -400, max: 300, step: 2, mode: 'slider', unit_of_measurement: 'px' } } }, { name: 'v_y', selector: { number: { min: -150, max: 150, step: 2, mode: 'slider', unit_of_measurement: 'px' } } }] },
     { name: 'v_entities', selector: { entity: { multiple: true } } }] },
+  { type: 'expandable', name: 'car2', title: 'Seconde voiture (tuile en option)', icon: 'mdi:car-multiple', schema: [
+    { type: 'grid', name: '', schema: [{ name: 'c2_name', selector: { text: {} } }, { name: 'c2_soc', selector: SENSOR }, { name: 'c2_range', selector: SENSOR }, { name: 'c2_power', selector: SENSOR },
+      { name: 'c2_charging', selector: { entity: { domain: ['binary_sensor', 'input_boolean', 'switch'] } } }, { name: 'c2_plug', selector: { entity: {} } }, { name: 'c2_time_left', selector: SENSOR }, { name: 'c2_lock', selector: { entity: { domain: ['lock', 'sensor', 'binary_sensor'] } } }] },
+    { name: 'c2_entities', selector: { entity: { multiple: true } } }] },
   { type: 'expandable', name: 'solcast', title: 'Prévisions Solcast', icon: 'mdi:weather-sunny', schema: [{ type: 'grid', name: '', schema: [{ name: 'today', selector: SENSOR }, { name: 'tomorrow', selector: SENSOR }] }] },
   { type: 'expandable', name: 'temperatures', title: 'Températures', icon: 'mdi:thermometer', schema: [{ type: 'grid', name: '', schema: [{ name: 'outdoor', selector: SENSOR }, { name: 'house_t', selector: { entity: { domain: ['sensor', 'climate'] } } }, { name: 'living', selector: SENSOR }, { name: 'bedroom', selector: SENSOR }] }] },
   { type: 'expandable', name: '', flatten: true, title: 'Batteries (8 maximum, vides = détection automatique)', icon: 'mdi:battery-charging', schema: [1, 2, 3, 4, 5, 6, 7, 8].map(bat) },
@@ -940,6 +964,7 @@ const SCHEMA = [
 const clean = o => { if (!o || typeof o !== 'object') return o; const r = {}; for (const k in o) if (o[k] !== '' && o[k] != null && o[k] !== false) r[k] = o[k]; return Object.keys(r).length ? r : null; };
 const ids = l => (l || []).map(e => typeof e === 'string' ? e : e && e.entity).filter(Boolean);
 const keep = (old, l) => { const o = (old || []).filter(e => e && typeof e === 'object'); return (l || []).filter(Boolean).map(id => o.find(e => e.entity === id) || id); };
+const CAR2 = ['name', 'soc', 'range', 'power', 'charging', 'plug', 'time_left', 'lock'];
 function toForm(c) {
   const d = Object.assign({}, c); d.fullscreen_button = c.fullscreen_button !== false; d.effects = c.effects !== false; d.brand = c.brand || 'zendure'; d.brand_text = c.brand_text || ''; d.scene = c.scene || 'auto';
   (c.batteries || []).slice(0, 8).forEach((b, i) => { d['bat' + (i + 1)] = Object.assign({}, b); }); delete d.batteries;
@@ -948,6 +973,7 @@ function toForm(c) {
   const si = c.solar_info || {}; d.solar_info = { si_today: si.today || '', si_month: si.month || '', si_year: si.year || '', si_total: si.total || '', si_savings: si.savings || '', si_price: si.price, si_entities: ids(si.entities) };
   const gi = c.grid_info || {}; d.grid_info = { gi_limit: gi.limit != null ? +gi.limit : 0, gi_alert: gi.alert != null ? +gi.alert : 90, gi_sound: gi.sound !== false, gi_day: gi.day || '', gi_hp: gi.hp || '', gi_hc: gi.hc || '', gi_cost: gi.cost || '', gi_export: gi.export || '', gi_period: gi.period || '', gi_entities: ids(gi.entities) };
   const v = c.vehicle || {}; d.vehicle = { v_show: v.show !== false, v_image: v.image || '', v_size: v.size != null ? v.size : 100, v_x: v.x || 0, v_y: v.y || 0, v_flip: !!v.flip, v_entities: ids(v.entities) };
+  const c2 = c.car2 || {}; d.car2 = { c2_entities: ids(c2.entities) }; CAR2.forEach(x => { d.car2['c2_' + x] = c2[x] || ''; });
   const tp = Object.assign({}, c.temperatures || {}); if ('house' in tp) { tp.house_t = tp.house; delete tp.house; } d.temperatures = tp;
   d.cam_box = { cam_list: ids(c.cameras) }; delete d.cameras;
   const im = c.images || {}; d.images = {}; PHOTOS.forEach(k => { d.images['img_' + k] = im[k] || ''; });
@@ -970,6 +996,10 @@ function fromForm(d, type, prev) {
       const f = d[k] || {}, v = {}; if (f.v_show === false) v.show = false; const im = String(f.v_image || '').trim(); if (im) v.image = im;
       if (f.v_size != null && +f.v_size !== 100) v.size = +f.v_size; if (+f.v_x) v.x = +f.v_x; if (+f.v_y) v.y = +f.v_y; if (f.v_flip) v.flip = true;
       const e = keep(prev.vehicle && prev.vehicle.entities, f.v_entities); if (e.length) v.entities = e; if (Object.keys(v).length) c.vehicle = v; return;
+    }
+    if (k === 'car2') {
+      const f = d[k] || {}, w = {}; CAR2.forEach(x => { const v = String(f['c2_' + x] || '').trim(); if (v) w[x] = v; });
+      const e = keep(prev.car2 && prev.car2.entities, f.c2_entities); if (e.length) w.entities = e; if (Object.keys(w).length) c.car2 = w; return;
     }
     if (k === 'heating') {
       const f = d[k] || {}, he = (Array.isArray(f.hp_entity) ? f.hp_entity : f.hp_entity ? [f.hp_entity] : []).filter(Boolean);
@@ -1154,5 +1184,5 @@ class BiwaireMaisonCardEditor extends HTMLElement {
 }
 customElements.define('biwaire-maison-card-editor', BiwaireMaisonCardEditor);
 window.customCards = window.customCards || [];
-window.customCards.push({ type: 'biwaire-maison-card', name: 'Biwaire Maison Card', description: 'La maison en photo selon la météo et l\'heure, flux d\'énergie animés, tuiles Solaire, Maison, Batteries, Réseau, Voiture, ECS, chauffage et jusqu\'à 8 batteries.', preview: false });
+window.customCards.push({ type: 'biwaire-maison-card', name: 'Biwaire Maison Card', description: 'La maison en photo selon la météo et l\'heure, flux d\'énergie animés, tuiles Solaire, Maison, Batteries, Réseau, une ou deux voitures, ECS, chauffage et jusqu\'à 8 batteries.', preview: false });
 console.info('%c BIWAIRE-MAISON-CARD %c ' + VERSION + ' ', 'background:#f59e0b;color:#000;font-weight:700', 'background:#1a2436;color:#fff');
