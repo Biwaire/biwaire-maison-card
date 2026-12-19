@@ -559,7 +559,7 @@ class BiwaireMaisonCard extends HTMLElement {
   }
   _car(D) {
     const v = this._c.vehicle || {}, e = this._c.entities || {}, img = this.$('car');
-    const show = !!v.image && v.show !== false;   // pas de voiture fournie : garage vide
+    const show = !!v.image && v.show !== false && this._sk !== 'noel';   // pas de voiture fournie : garage vide ; retirée avec la photo de Noël
     if (!show) { img.style.display = 'none'; return; }
     const src = v.image; if (img.getAttribute('src') !== src) { img.onerror = () => { img.style.visibility = 'hidden'; }; img.onload = () => { img.style.visibility = ''; }; img.src = src; }
     const w = 190 * (pr(v.size) || 100) / 100, x = 1296 + (pr(v.x) || 0), y = 564 + (pr(v.y) || 0);
