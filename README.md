@@ -26,7 +26,7 @@ Ajoutez ensuite la carte **Biwaire Maison Card** : tout se règle dans l'éditeu
 
 ![Les photos selon la météo](images/apercu-meteo.jpg)
 
-14 ambiances, choisies avec votre entité `weather` et le soleil (`sun.sun`) :
+15 ambiances (dont **Noël**), choisies avec votre entité `weather` et le soleil (`sun.sun`) :
 
 | Météo | Jour | Lever / coucher | Nuit |
 |---|---|---|---|
@@ -39,6 +39,7 @@ Ajoutez ensuite la carte **Biwaire Maison Card** : tout se règle dans l'éditeu
 | Brouillard | Brouillard | Brouillard | Nuit de brouillard |
 
 - La lune est calculée toute seule (ou lue dans `sensor.moon_phase` si vous l'avez).
+- **Mode Noël** 🎄 : dans l'éditeur, rubrique « Météo et photo de la maison », choisissez un interrupteur (`input_boolean` ou `switch`, ex. `input_boolean.mode_noel`) dans **Mode Noël**. Quand il est sur « on », la photo de Noël s'affiche et **la météo est désactivée** (plus de changement de photo, ni pluie, ni neige, ni éclairs animés) et **les flux d'énergie sont masqués**. Sur « off », la carte repart en automatique. En YAML : `noel: input_boolean.mode_noel`. Vous pouvez aussi choisir la photo « Noël » à la main dans **Photo affichée**.
 - **Photo affichée** : laissez « Automatique », ou choisissez une photo pour l'essayer.
 - **Vos propres photos** : chaque ambiance peut être remplacée par votre photo (ex. `/local/maison/jour.jpg`). Gardez le même cadrage pour que les flux tombent au bon endroit.
 
@@ -49,7 +50,7 @@ Des « tubes » lumineux à angles droits relient les panneaux, le réseau, les 
 - Batteries : vert en charge, orange en décharge
 - Voiture : la borne du garage est reliée à la voiture par un câble, qui s'allume pendant la charge
 
-Un flux sous 10 W disparaît.
+Un flux sous 10 W disparaît. Pour les masquer tous (avec leurs puissances et les pastilles sur la photo) : éditeur, rubrique « Météo et photo de la maison », décochez **Flux d'énergie animés** (ou `flows: false` en YAML). Ils sont aussi masqués automatiquement avec la photo de Noël.
 
 ## Les tuiles
 
@@ -244,3 +245,7 @@ Utilisation et partage libres en citant les auteurs ; **pas de revente** ni d'us
 ## Assistance
 
 L'aide n'est assurée que pour la **version officielle non modifiée** de ce dépôt. Pour une question ou un problème, ouvrez une *issue* sur GitHub.
+
+## Communauté et entraide
+
+Une question, une idée, un retour de test ? Rejoignez le groupe Facebook **Cartes Home Assistant et entraide Biwaire & Tazzdel** : https://www.facebook.com/share/g/1CZotd3ZxV/

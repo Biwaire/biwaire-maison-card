@@ -15,7 +15,8 @@ const SCENES = {
   brouillard: { img: 'brouillard', t: 'Brouillard' }, nuit_lune: { img: 'nuit_lune', t: 'Nuit, pleine lune', night: 1 }, nuit_claire: { img: 'nuit_claire', t: 'Nuit claire', night: 1 },
   nuit_nuageuse: { img: 'nuit_nuageuse', t: 'Nuit nuageuse', night: 1 }, nuit_pluie: { img: 'nuit_nuageuse', t: 'Nuit de pluie', fx: 'rain', night: 1 },
   nuit_neige: { img: 'nuit_neige', t: 'Nuit sous la neige', fx: 'snow', night: 1 }, nuit_orage: { img: 'nuit_orage', t: 'Nuit d\'orage', fx: 'storm', night: 1 },
-  nuit_brouillard: { img: 'brouillard', t: 'Nuit de brouillard', f: 'brightness(.46) saturate(.55) contrast(1.06)', night: 1 }
+  nuit_brouillard: { img: 'brouillard', t: 'Nuit de brouillard', f: 'brightness(.46) saturate(.55) contrast(1.06)', night: 1 },
+  noel: { img: 'noel', t: 'Noël' }
 };
 const WX = { 'clear-night': 'Nuit claire', cloudy: 'Nuageux', exceptional: 'Exceptionnel', fog: 'Brouillard', hail: 'Grêle', lightning: 'Orage', 'lightning-rainy': 'Orage et pluie',
   partlycloudy: 'Éclaircies', pouring: 'Averses', rainy: 'Pluie', snowy: 'Neige', 'snowy-rainy': 'Neige et pluie', sunny: 'Ensoleillé', windy: 'Venteux', 'windy-variant': 'Venteux et nuageux' };
@@ -312,7 +313,7 @@ class BiwaireMaisonCard extends HTMLElement {
   static getStubConfig() { return { brand: 'zendure' }; }
   setConfig(c) {
     if (!c) throw new Error('configuration manquante');
-    this._c = Object.assign({ fullscreen_button: true, effects: true }, c); this._det = null; this._sig = '';
+    this._c = Object.assign({ fullscreen_button: true, effects: true, flows: true }, c); this._det = null; this._sig = '';
     if (this._built) this._render(true);
   }
   set hass(h) { this._h = h; if (!this._built && this.isConnected) this._build(); else this._tick(); }
@@ -483,8 +484,10 @@ class BiwaireMaisonCard extends HTMLElement {
     try { localStorage.setItem(this._gKey(), JSON.stringify(m)); } catch (e) { }
   }
   // ── choix de la photo ──
+  _noel() { const n = this._c.noel; if (!n) return false; const st = this._st(n); return !!st && st.state === 'on'; }
   _sceneKey(D) {
     const f = this._c.scene; if (f && f !== 'auto' && SCENES[f]) return f;
+    if (this._noel()) return 'noel';   // mode Noël : la météo n'est plus utilisée pour la photo
     const sun = this._st(this._c.sun || 'sun.sun'); let el = sun && sun.attributes ? pr(sun.attributes.elevation) : null;
     if (el == null) { if (sun) el = sun.state === 'below_horizon' ? -10 : 20; else { const h = new Date().getHours(); el = h >= 8 && h < 18 ? 20 : h === 7 || h === 18 ? 2 : -10; } }
     const night = el < -4, gold = !night && el < 6, w = D.wx || 'sunny';
@@ -531,7 +534,8 @@ class BiwaireMaisonCard extends HTMLElement {
   }
   _flows(D) {
     const $ = this.$, hasB = D.bats.length > 0, c = this._c, e = c.entities || {};
-    const F = {
+    const hide = c.flows === false || this._sk === 'noel';   // flux coupés : réglage, ou photo de Noël
+        const F = {
       sol: { p: D.pv, on: !!this._ent('pv') },
       grid: { p: Math.abs(D.grid), on: D.gridOk, rv: D.grid < 0, alt: D.grid < 0 },
       bat: { p: Math.abs(D.bat), on: hasB, rv: D.bat < 0, alt: D.bat < 0 },
@@ -540,7 +544,7 @@ class BiwaireMaisonCard extends HTMLElement {
       pac: { p: D.pac || 0, on: D.pac != null }
     };
     Object.keys(F).forEach(k => {
-      const f = F[k], g = $('f_' + k), pl = $('p_' + k), act = f.on && f.p >= 10, col = f.alt && FLOWS[k].col2 ? FLOWS[k].col2 : FLOWS[k].col;
+      const f = F[k], g = $('f_' + k), pl = $('p_' + k), act = !hide && f.on && f.p >= 10, col = f.alt && FLOWS[k].col2 ? FLOWS[k].col2 : FLOWS[k].col;
       g.classList.toggle('off', !act); pl.classList.toggle('off', !act);
       if (!act) return;
       g.querySelector('.gl').style.stroke = col; g.querySelector('.ed').style.stroke = col;
@@ -556,9 +560,9 @@ class BiwaireMaisonCard extends HTMLElement {
       if (pl.textContent !== txt) pl.textContent = txt; pl.style.color = col;
     });
     const carOn = this.$('car').style.display !== 'none', cb = this.$('cable');
-    cb.style.display = carOn && F.car.on ? '' : 'none'; cb.classList.toggle('on', F.car.on && F.car.p >= 10);
+    cb.style.display = !hide && carOn && F.car.on ? '' : 'none'; cb.classList.toggle('on', F.car.on && F.car.p >= 10);
     const N = { sol: F.sol.on, home: true, grid: F.grid.on, bat: hasB, car: F.car.on, ecs: F.ecs.on, pac: F.pac.on };
-    Object.keys(N).forEach(k => $('n_' + k).classList.toggle('off', !N[k]));
+    Object.keys(N).forEach(k => $('n_' + k).classList.toggle('off', hide || !N[k]));
   }
 
   // ── tuiles du haut ──
@@ -743,6 +747,7 @@ class BiwaireMaisonCard extends HTMLElement {
       if (a.humidity != null) h += R('Humidité', Math.round(a.humidity) + ' %'); if (a.wind_speed != null) h += R('Vent', Math.round(a.wind_speed) + ' ' + (a.wind_speed_unit || 'km/h'));
       [['house', 'Maison'], ['living', 'Salon'], ['bedroom', 'Chambre']].forEach(([x, l]) => { if (t[x]) { const v = this._temp(t[x]); h += R(l, v == null ? '—' : fT(v), t[x]); } });
       if (D.today != null) h += R('☀ Prévision aujourd\'hui', fK(D.today)); if (D.tomorrow != null) h += R('☀ Prévision demain', fK(D.tomorrow));
+      if (this._sk === 'noel') h += R('Mode Noël', 'météo désactivée sur la photo');
       h += R('Photo affichée', es(SCENES[this._sk] ? SCENES[this._sk].t : '—'), null, c.scene && c.scene !== 'auto' ? 'forcée' : 'auto');
       return [h];
     }
@@ -865,14 +870,14 @@ customElements.define('biwaire-maison-card', BiwaireMaisonCard);
 // ── éditeur visuel ──
 const SENSOR = { entity: { domain: 'sensor' } };
 const EUR = { number: { min: 0, max: 5, step: 0.0001, mode: 'box', unit_of_measurement: '€/kWh' } };
-const PHOTOS = ['jour', 'nuageux', 'coucher', 'pluie', 'orage', 'neige', 'brouillard', 'nuit_lune', 'nuit_claire', 'nuit_nuageuse', 'nuit_pluie', 'nuit_neige', 'nuit_orage', 'nuit_brouillard'];
+const PHOTOS = ['jour', 'nuageux', 'coucher', 'pluie', 'orage', 'neige', 'brouillard', 'nuit_lune', 'nuit_claire', 'nuit_nuageuse', 'nuit_pluie', 'nuit_neige', 'nuit_orage', 'nuit_brouillard', 'noel'];
 const LBL = {
   cam_list: 'Caméras', 
   gi_limit: 'Puissance souscrite (kW, 0 = pas d\'alerte)', gi_alert: 'Prévenir à partir de (% de la puissance souscrite)', gi_sound: 'Alerte sonore en cas de dépassement',
   brand: 'Marque des batteries', brand_text: 'Marque (texte libre)',
   pv: 'Production solaire (W)', grid: 'Réseau (W, positif = achat)', house: 'Consommation maison (W, facultatif)', house_t: 'Maison (température intérieure)', house_energy: 'Consommation maison du jour (kWh)',
   ev: 'Recharge voiture (W)', ev_soc: 'Batterie de la voiture (%)', ev_range: 'Autonomie de la voiture (km)', ev_lock: 'Verrou de la voiture',
-  weather: 'Météo', sun: 'Soleil', moon: 'Phase de la lune (facultatif)', scene: 'Photo affichée', effects: 'Pluie, neige et éclairs animés',
+  weather: 'Météo', sun: 'Soleil', noel: 'Mode Noël (interrupteur)', moon: 'Phase de la lune (facultatif)', scene: 'Photo affichée', effects: 'Pluie, neige et éclairs animés', flows: 'Flux d\'énergie animés',
   today: 'Prévision du jour (kWh)', tomorrow: 'Prévision de demain (kWh)',
   outdoor: 'Extérieur (vide = météo)', living: 'Salon', bedroom: 'Chambre',
   name: 'Nom', level: 'Niveau (%)', power: 'Puissance (W, un seul capteur)', power_in: 'Puissance de charge (W)', power_out: 'Puissance de décharge (W)', temperature: 'Température', capacity: 'Capacité utile (kWh)', invert: 'Charge/décharge inversée',
@@ -887,6 +892,7 @@ const LBL = {
 };
 PHOTOS.forEach(k => { LBL['img_' + k] = 'Photo « ' + SCENES[k].t + ' »'; });
 const HELP = {
+  flows: 'Décochez pour masquer les flux, leurs puissances et les pastilles sur la photo. Ils sont aussi masqués automatiquement avec la photo de Noël.',
   cam_list: 'Une tuile Caméras apparaît : images rafraîchies toutes les 10 s, un appui ouvre le direct. Pour changer le nom affiché : name dans le YAML.',
   gi_limit: 'De 3 à 22 kW. Au-delà, la tuile Réseau clignote en rouge et chaque dépassement est retenu.', gi_alert: 'Ex. 90 % : la tuile passe en orange avant de dépasser.', gi_sound: 'Bip à l\'entrée en dépassement puis toutes les 30 s, sur l\'appareil où la carte est ouverte.',
   brand: 'Le nom écrit au-dessus des batteries. « Autre » : écrivez la vôtre ci-dessous (ou rien).',
@@ -894,7 +900,7 @@ const HELP = {
   house: 'Vide = calculée (solaire + réseau − batteries).', house_t: 'Une sonde en °C, pas la consommation', house_energy: 'Ex. : sensor.…_consommation_jour',
   ev: 'Ex. : sensor.…_charging_power', ev_soc: 'Ex. : sensor.…_state_of_charge', ev_range: 'Ex. : sensor.…_range', ev_lock: 'Ex. : lock.… · sensor.…_lock',
   weather: 'Ex. : weather.forecast_home · choisit la photo (soleil, nuages, pluie, orage, neige, brouillard).', sun: 'Vide = sun.sun · donne le jour, la nuit et le coucher du soleil.',
-  moon: 'Ex. : sensor.moon_phase · vide = calculée. Pleine lune ou presque = photo avec la lune.', scene: 'Automatique : suit la météo et l\'heure. Les autres choix servent à essayer chaque photo.',
+  noel: 'Ex. : input_boolean.mode_noel · quand il est sur « on », la photo de Noël s\'affiche et la météo (photo, pluie, neige, éclairs) est désactivée. Vide = pas de mode Noël automatique.', moon: 'Ex. : sensor.moon_phase · vide = calculée. Pleine lune ou presque = photo avec la lune.', scene: 'Automatique : suit la météo et l\'heure. Les autres choix servent à essayer chaque photo.',
   level: 'Ex. : sensor.…_electric_level · sensor.…_pile_average', power: 'Un seul capteur pour charge et décharge. Ex. : sensor.…_bat_in_out · sensor.…_ac_input_and_output',
   power_in: 'Si deux capteurs séparés. Ex. : sensor.…_output_pack_power', power_out: 'Si deux capteurs séparés. Ex. : sensor.…_pack_input_power',
   temperature: 'Ex. : sensor.…_hyper_tmp · sensor.…_battery_temperature', capacity: 'Ex. 1,92 · sert au niveau moyen et à l\'autonomie.', invert: 'À cocher si la charge s\'affiche comme une décharge.',
@@ -921,9 +927,9 @@ const SCHEMA = [
     { type: 'grid', name: '', schema: [{ name: 'pv', selector: SENSOR }, { name: 'grid', selector: SENSOR }, { name: 'house', selector: SENSOR }, { name: 'house_energy', selector: SENSOR },
       { name: 'ev', selector: SENSOR }, { name: 'ev_soc', selector: SENSOR }, { name: 'ev_range', selector: SENSOR }, { name: 'ev_lock', selector: { entity: { domain: ['lock', 'sensor', 'binary_sensor'] } } }] }] },
   { type: 'expandable', name: '', flatten: true, title: 'Météo et photo de la maison', icon: 'mdi:weather-partly-snowy-rainy', schema: [
-    { type: 'grid', name: '', schema: [{ name: 'weather', selector: { entity: { domain: 'weather' } } }, { name: 'sun', selector: { entity: { domain: 'sun' } } }, { name: 'moon', selector: { entity: { domain: 'sensor' } } },
+    { type: 'grid', name: '', schema: [{ name: 'weather', selector: { entity: { domain: 'weather' } } }, { name: 'sun', selector: { entity: { domain: 'sun' } } }, { name: 'moon', selector: { entity: { domain: 'sensor' } } }, { name: 'noel', selector: { entity: { domain: ['input_boolean', 'switch'] } } },
       { name: 'scene', selector: { select: { mode: 'dropdown', options: [{ value: 'auto', label: 'Automatique (météo et heure)' }].concat(PHOTOS.map(k => ({ value: k, label: SCENES[k].t }))) } } }] },
-    { name: 'effects', selector: { boolean: {} } }] },
+    { name: 'effects', selector: { boolean: {} } }, { name: 'flows', selector: { boolean: {} } }] },
   { type: 'expandable', name: 'vehicle', title: 'Véhicule dans le garage', icon: 'mdi:car-side', schema: [
     { name: 'v_image', selector: { text: {} } },
     { type: 'grid', name: '', schema: [{ name: 'v_size', selector: { number: { min: 30, max: 200, step: 1, mode: 'slider', unit_of_measurement: '%' } } }, { name: 'v_flip', selector: { boolean: {} } },
@@ -966,7 +972,7 @@ const ids = l => (l || []).map(e => typeof e === 'string' ? e : e && e.entity).f
 const keep = (old, l) => { const o = (old || []).filter(e => e && typeof e === 'object'); return (l || []).filter(Boolean).map(id => o.find(e => e.entity === id) || id); };
 const CAR2 = ['name', 'soc', 'range', 'power', 'charging', 'plug', 'time_left', 'lock'];
 function toForm(c) {
-  const d = Object.assign({}, c); d.fullscreen_button = c.fullscreen_button !== false; d.effects = c.effects !== false; d.brand = c.brand || 'zendure'; d.brand_text = c.brand_text || ''; d.scene = c.scene || 'auto';
+  const d = Object.assign({}, c); d.fullscreen_button = c.fullscreen_button !== false; d.effects = c.effects !== false; d.flows = c.flows !== false; d.brand = c.brand || 'zendure'; d.brand_text = c.brand_text || ''; d.scene = c.scene || 'auto';
   (c.batteries || []).slice(0, 8).forEach((b, i) => { d['bat' + (i + 1)] = Object.assign({}, b); }); delete d.batteries;
   const hp = c.heating || {}; d.heating = { hp_name: hp.name || '', hp_entity: (Array.isArray(hp.entity) ? hp.entity : hp.entity ? [hp.entity] : []), hp_power: hp.power || '', hp_temp: hp.temperature || '', hp_entities: ids(hp.entities) };
   const w = c.water_heater || {}; d.water_heater = { wh_name: w.name || '', wh_power: w.power || '', wh_temp: w.temperature || '', wh_entities: ids(w.entities) };
@@ -985,7 +991,7 @@ function fromForm(d, type, prev) {
     if (k === 'type' || k === 'charger' || k === 'pool' || k === 'battery_panel' || k === 'cameras') return;
     if (k === 'cam_box') { const e = keep(prev.cameras, (d[k] || {}).cam_list); if (e.length) c.cameras = e; return; }
     if (/^bat[1-8]$/.test(k)) { const b = clean(d[k]); if (b) bats[+k.slice(3) - 1] = b; return; }
-    if (k === 'fullscreen_button' || k === 'effects') { if (d[k] === false) c[k] = false; return; }
+    if (k === 'fullscreen_button' || k === 'effects' || k === 'flows') { if (d[k] === false) c[k] = false; return; }
     if (k === 'brand') { if (d[k] && d[k] !== 'zendure') c.brand = d[k]; return; }
     if (k === 'scene') { if (d[k] && d[k] !== 'auto') c.scene = d[k]; return; }
     if (k === 'brand_text') { const v = (d[k] || '').trim(); if (v) c[k] = v; return; }

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 const root = new URL('../', import.meta.url);
 const rd = (p, e) => fs.readFileSync(new URL(p, root), e);
 const pkg = JSON.parse(rd('package.json', 'utf8'));
-const KEYS = ['jour', 'nuageux', 'coucher', 'pluie', 'orage', 'neige', 'brouillard', 'nuit_lune', 'nuit_claire', 'nuit_nuageuse', 'nuit_neige', 'nuit_orage'];
+const KEYS = ['jour', 'nuageux', 'coucher', 'pluie', 'orage', 'neige', 'brouillard', 'nuit_lune', 'nuit_claire', 'nuit_nuageuse', 'nuit_neige', 'nuit_orage', 'noel'];
 const uri = f => 'data:image/webp;base64,' + rd('src/img/' + f).toString('base64');
 const IMG = {}; KEYS.forEach(k => { IMG[k] = uri(k + '.webp'); });
 let js = rd('src/maison-card.js', 'utf8');
