@@ -7,6 +7,18 @@ Création : **Biwaire**
 ![Aperçu de jour](images/apercu-jour.png)
 ![Aperçu de nuit](images/apercu-nuit.png)
 
+## Nouveautés 1.7.0
+
+![3 véhicules et flux sur ta photo](images/apercu-nouveautes-1.7.jpg)
+
+- **Jusqu'à 3 véhicules**, chacun avec son nom (éditeur : « Première voiture », « Seconde voiture », « Troisième voiture »).
+- **Première voiture** : son nom et ses capteurs sont réunis dans leur propre rubrique de l'éditeur.
+- **Flux sur ta propre photo** : quand tu utilises ton image, ajoute ta photo dans « Vos propres photos », puis touche « 📍 Placer les flux sur ma photo » en haut de l'éditeur (ou appui long sur la photo, administrateur). Choisis un flux, touche l'appareil, puis les coudes vers la maison, et « Terminer ». Un seul placement pour toutes tes photos : garde le même cadrage.
+
+👥 Groupe Facebook : [Cartes Home Assistant et entraide Biwaire & Tazzdel](https://www.facebook.com/share/g/1CZotd3ZxV/)
+
+- **Borne de recharge** : la section Borne est retirée de la carte. Ajoute plutôt ta carte Borne dans « Cartes liées » (éditeur visuel). Le flux et la tuile Voiture utilisent les capteurs de la rubrique « Première voiture ».
+
 ## Nouveautés 1.6.0
 
 ![Nouvelle barre de tuiles](images/apercu-nouveautes-1.6.jpg)
@@ -71,19 +83,18 @@ Un flux sous 10 W disparaît. Pour les masquer tous (avec leurs puissances et le
 
 **Changer l'ordre** : appui long sur une tuile du haut, puis glisse-la à gauche ou à droite. Les tuiles restent alignées et l'ordre est retenu sur l'appareil. Pour imposer un ordre partout : `tile_order: [sol, bat, grd, hou, ext, ev, ev2, ecs, pac, pool, cam]` · pour bloquer : `move_tiles: false`.
 
-Solaire, Maison, Batteries, Extérieur, Réseau, Voiture ou **Borne** (si renseignée), **seconde voiture** (en option), **ECS**, **Chauffage / PAC** et **Piscine** (en option, une ou plusieurs zones). Toucher une tuile (ou une pastille sur la photo) ouvre son panneau : détails, prévisions Solcast, HP / HC, consigne, mode et préréglage du chauffage…
+Solaire, Maison, Batteries, Extérieur, Réseau, Voiture, **seconde voiture** (en option), **ECS**, **Chauffage / PAC** et **Piscine** (en option, une ou plusieurs zones). Toucher une tuile (ou une pastille sur la photo) ouvre son panneau : détails, prévisions Solcast, HP / HC, consigne, mode et préréglage du chauffage…
 
 ![Panneau chauffage](images/apercu-chauffage.png)
 
-## Batteries, chauffe-eau, borne et piscine
+## Batteries, chauffe-eau et piscine
 
-La fenêtre des **batteries** accueille tes réglages (mode de gestion, puissances max, seuils, planning de recharge, LED, off-grid), celle du **chauffe-eau** tes scripts et interrupteurs, la tuile **Voiture** devient **Borne** avec toutes ses commandes, et une tuile **Piscine** apparaît.
+La fenêtre des **batteries** accueille tes réglages (mode de gestion, puissances max, seuils, planning de recharge, LED, off-grid), celle du **chauffe-eau** tes scripts et interrupteurs et une tuile **Piscine** apparaît.
 
-Quatre panneaux de commande, **tout se règle dans l'éditeur visuel** (rubrique « 🏠 Panneau Maison » ou « Batteries, chauffe-eau, borne et piscine ») : ajoute une commande, choisis l'entité, son nom, et dans « Options » l'unité, le pas, la tension (pour afficher des ampères), les boutons rapides, la confirmation… Les flèches ↑ ↓ changent l'ordre. Le YAML reste possible :
+Trois panneaux de commande, **tout se règle dans l'éditeur visuel** (rubrique « 🏠 Panneau Maison » ou « Batteries, chauffe-eau et piscine ») : ajoute une commande, choisis l'entité, son nom, et dans « Options » l'unité, le pas, la tension (pour afficher des ampères), les boutons rapides, la confirmation… Les flèches ↑ ↓ changent l'ordre. Le YAML reste possible :
 
 - **Batteries** (`battery_panel`) : mode de gestion, puissances max avec boutons rapides, seuils, planning de recharge, LED et off-grid.
 - **Chauffe-eau** : tes scripts (forçage, arrêt, programme), avec l'état du forçage en cours, et tes interrupteurs.
-- **Borne** : état de la borne, intensité réglable en ampères, marche / arrêt, mode, sources d'énergie, modes autorisés, planning et tes voitures.
 - **Piscine** : pompe automatique avec sa plage horaire, marche forcée avec durée et temps restant.
 
 Chaque commande s'affiche selon son type d'entité :
@@ -132,41 +143,6 @@ water_heater:
       confirm: Lancer le programme ?
     - entity: input_boolean.xxx_forcage_nuit
       name: Forçage nuit
-charger:
-  name: Borne
-  status_entity: sensor.xxx_etat_de_charge         # Débranchée, Branchée, En charge…
-  power_entity: sensor.xxx_puissance               # au-dessus de 100 W : « En charge »
-  info:
-    - entity: sensor.xxx_energie
-      name: Énergie
-  sections:
-    - controls:
-        - entity: number.xxx_puissance_maximale_de_charge
-          name: Intensité
-          voltage: 230
-          min: 6
-          max: 32
-        - entity: switch.xxx_demarrer_la_recharge
-          name: Recharge
-        - entity: select.xxx_mode_de_controle
-          name: Mode
-    - title: Modes autorisés
-      controls:
-        - entity: input_boolean.xxx_charge_boost
-          name: Boost
-    - title: Planning
-      toggle: input_boolean.xxx_planning_recharge
-      slots:
-        - name: Nuit
-          start: input_datetime.xxx_debut_nuit
-          end: input_datetime.xxx_fin_nuit
-  cars:
-    - name: Ma voiture
-      soc: sensor.xxx_batterie
-      range: sensor.xxx_autonomie
-      charging: binary_sensor.xxx_en_charge
-      plug: sensor.xxx_etat_du_branchement
-      time_left: sensor.xxx_temps_de_charge_restant
 pool:
   name: Piscine
   state_entity: switch.xxx_pompe                   # facultatif
