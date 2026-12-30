@@ -7,6 +7,20 @@ Création : **Biwaire**
 ![Aperçu de jour](images/apercu-jour.png)
 ![Aperçu de nuit](images/apercu-nuit.png)
 
+## Nouveautés 1.6.0
+
+![Nouvelle barre de tuiles](images/apercu-nouveautes-1.6.jpg)
+
+Les tuiles du haut fonctionnent comme sur la Système Solaire :
+
+- **Une ligne**, avec des flèches pour faire défiler.
+- **Appui long puis glisser** : pose une tuile où tu veux, les autres ne bougent pas et la place quittée reste vide. ↺ remet tout en place.
+- **Lumières et prises**, avec un bouton menu.
+- **Cartes liées** : ouvrir une autre carte depuis une tuile.
+- **Tuiles à cacher** et transparence réglable.
+
+👥 Groupe Facebook : [Cartes Home Assistant et entraide Biwaire & Tazzdel](https://www.facebook.com/share/g/1CZotd3ZxV/)
+
 ## Installation
 
 ### Avec le Marketplace (Home Assistant 2026.11 et plus)
