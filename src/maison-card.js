@@ -45,6 +45,8 @@ const FLOWS = {
 // ── icônes ──
 const SV = (b, s = '#7fc4ff') => '<svg viewBox="0 0 48 48" fill="none" stroke="' + s + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + b + '</svg>';
 const IC = {
+  lk: SV('<rect x="6" y="9" width="26" height="20" rx="4"/><rect x="16" y="20" width="26" height="20" rx="4"/><path d="M22 15h4M30 31h6"/>'),
+  lgt: SV('<path d="M18 33c0-4-5-6-5-12a11 11 0 0 1 22 0c0 6-5 8-5 12z" stroke="#ffd76a"/><path d="M19 38h10M21 43h6" stroke="#ffd76a"/>'),
   cam: SV('<rect x="5" y="14" width="28" height="20" rx="4"/><path d="M33 21l10-6v18l-10-6z"/><circle cx="19" cy="24" r="4.5"/>'),
   pool: SV('<path d="M6 34c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3 4-3 6-3" stroke="#5fd0ff"/><path d="M6 41c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3 4-3 6-3" stroke="#5fd0ff"/><path d="M16 30V11a4 4 0 0 1 8 0M30 30V11a4 4 0 0 1 8 0M16 17h14M16 24h14"/>'),
   sol: SV('<circle cx="24" cy="24" r="8" fill="#ffd23f" stroke="#ffd23f"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.5 10.5l4.2 4.2M33.3 33.3l4.2 4.2M10.5 37.5l4.2-4.2M33.3 14.7l4.2-4.2" stroke="#ffd23f"/>'),
@@ -83,6 +85,8 @@ const SNOW2 = pat(380, 380, rnd(16, r => '<circle cx="' + (r() * 380).toFixed(1)
 const SNOWW1 = pat(200, 200, rnd(75, r => '<circle cx="' + (r() * 200).toFixed(1) + '" cy="' + (r() * 200).toFixed(1) + '" r="' + (1.1 + r() * 1.3).toFixed(1) + '" fill="rgba(255,255,255,.9)"/>'));
 const SNOWW2 = pat(300, 300, rnd(30, r => '<circle cx="' + (r() * 300).toFixed(1) + '" cy="' + (r() * 300).toFixed(1) + '" r="' + (2.2 + r() * 1.8).toFixed(1) + '" fill="rgba(255,255,255,.88)"/>'));
 
+const TILE_CSS = "#pop.lk{width:900px;padding:8px}.pt #pop.lk{width:876px}#pop .lkh{min-height:120px}#pop.w2{width:1000px}.pt #pop.w2{width:876px}#pop .lgg{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start}#pop .lgt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}#pop .lgt .bt{padding:6px 14px;font-size:17px}#pop .lgb{display:flex;gap:8px;margin:0 0 10px}#pop .lg{background:rgba(10,30,62,.7);border:1px solid rgba(127,196,255,.25);border-radius:12px;padding:8px 12px;margin:0 0 8px}#pop .lgh{display:flex;align-items:center;justify-content:space-between;gap:10px}#pop .lgn{font-weight:800;font-size:19px;cursor:pointer}#pop .lsw{width:58px;height:32px;border-radius:16px;background:#3a4a62;position:relative;cursor:pointer;flex:none;border:1.5px solid rgba(255,255,255,.3)}#pop .lsw:after{content:\"\";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}#pop .lsw.on{background:#e0a21a;border-color:#ffd76a}#pop .lsw.on:after{left:29px}#pop .lsw.na{opacity:.4;pointer-events:none}#pop .lgr{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:16px}#pop .lgr span{width:28px;text-align:center}#pop .lgr em{font-style:normal;width:70px;text-align:right;font-weight:700;color:#ffe08a}#pop .lgr input[type=range]{flex:1;min-width:0;height:26px;accent-color:#ffc247;margin:0}#pop .lgr input.ct{-webkit-appearance:none;appearance:none;height:12px;border-radius:7px;background:linear-gradient(90deg,#ffb15c,#fff,#a9d3ff)}#pop .lgr input.ct::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #345}#pop .lgr input.ct::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #345}#pop .lgc{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}#pop .sq{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.65);cursor:pointer}#pop .sq:active{transform:scale(.9)}#pop .lgc input[type=color]{width:44px;height:36px;padding:0;border:0;background:none;cursor:pointer}";
+const BAR_CSS = ".pt .kar,.smw .kar{width:44px;height:44px;font-size:32px;border-color:rgba(110,215,255,.6)}.pt .mnb,.smw .mnb{width:50px;height:50px}.pt .mnb svg,.smw .mnb svg{width:28px;height:28px}.pt .kar:after,.pt .mnb:after,.smw .kar:after,.smw .mnb:after{content:'';position:absolute;inset:-13px -20px -13px -50px}.pt #kal:after,.smw #kal:after{inset:-13px -50px -13px -20px}#kpi{position:absolute;left:10px;right:var(--kr,14px);top:4px;display:flex;gap:10px;padding:8px 4px 10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-y}#kpi::-webkit-scrollbar{display:none}:is(#kpi,#kpf) .kp{box-sizing:border-box;flex:0 0 calc((100% - (var(--vn,11) - 1) * 10px)/var(--vn,11))}.kar{position:absolute;z-index:7;width:30px;height:30px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:22px;line-height:1;padding-bottom:2px;box-sizing:border-box;color:#fff;background:rgba(4,12,26,.85);border:1.5px solid rgba(110,215,255,.75);cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.5)}.mnb{position:absolute;right:14px;top:112px;z-index:6;width:36px;height:36px;display:none;align-items:center;justify-content:center;border-radius:50%;background:rgba(8,12,20,.55);border:1px solid rgba(255,255,255,.2);color:#fff;cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}.mnb svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round}.mnb:hover{background:rgba(8,12,20,.8)}.mnb i{position:absolute;right:-3px;top:-4px;min-width:16px;height:16px;border-radius:8px;padding:0 4px;box-sizing:border-box;background:#ffd23f;color:#1a1200;font:800 11px/16px Inter,Roboto,sans-serif;text-align:center;font-style:normal}#mnv{position:absolute;inset:0;z-index:69;background:rgba(0,6,16,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}#mnu{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:1120px;max-width:calc(100% - 24px);box-sizing:border-box;z-index:70;padding:18px 20px 16px;border-radius:20px;color:#e8f4ff;background:linear-gradient(165deg,rgba(10,26,58,.98),rgba(5,13,30,.99));border:1.5px solid rgba(90,200,255,.85);box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 22px rgba(50,170,255,.4);max-height:720px;overflow:auto}#mnu .mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}#mnu .mh b{font-size:28px;letter-spacing:.32em;text-transform:uppercase;font-weight:800}#mnu .mh span{font-size:36px;line-height:1;color:#4fd1ff;cursor:pointer;padding:0 6px}#mnu .mtb{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}#mnu .mnt{flex:1 1 0;min-width:120px;padding:10px 8px;text-align:center;border-radius:10px;cursor:pointer;background:rgba(14,30,62,.8);border:1px solid rgba(110,170,230,.3);font-size:15px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}#mnu .mnt small{display:block;font-size:14px;letter-spacing:.1em;font-weight:700;color:#9fd4ff}#mnu .mnt.on{background:#4fd7ff;color:#06182c;border-color:#4fd7ff;box-shadow:0 0 14px rgba(79,215,255,.5)}#mnu .mnt.on small{color:#06304a}#mnu .mgr{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.pt #mnu .mgr{grid-template-columns:repeat(2,1fr)}#mnu .mnc{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;cursor:pointer;min-width:0;background:rgba(14,30,62,.75);border:1px solid rgba(110,170,230,.3)}#mnu .mnc.on{border-color:#ffb830;background:rgba(60,44,12,.55);box-shadow:0 0 12px rgba(255,184,48,.35)}#mnu .mnc.na{opacity:.6}#mnu .mnc svg{width:32px;height:32px;flex:none;stroke:#8aa4c4;fill:none;stroke-width:2.4;stroke-linecap:round}#mnu .mnc.on svg{stroke:#ffc23a}#mnu .mnc>div{flex:1;min-width:0}#mnu .mnc b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mnu .mnc small{display:block;font-size:14px;color:#9fb8d8}#mnu .mnc.on small{color:#ffc23a}#mnu .mng{flex:none;width:42px;height:24px;border-radius:12px;background:#43506b;position:relative}#mnu .mng:after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#cdd7e8;transition:left .2s}#mnu .mnc.on .mng{background:#ffb830}#mnu .mnc.on .mng:after{left:21px;background:#fff}#mnu .mfo{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#mnu .mfo span{padding:9px 16px;border-radius:10px;cursor:pointer;font-size:16px;font-weight:700;background:rgba(20,50,100,.7);border:1px solid rgba(110,200,255,.4)}#mnu .mno{padding:20px;text-align:center;color:#9fb8d8;font-size:17px}.kp{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;min-width:0;border-radius:18px;background:linear-gradient(165deg,rgba(14,36,76,.78),rgba(6,16,36,.82));border:1.5px solid rgba(110,215,255,.55);box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;color:#fff;font:inherit;text-align:left;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}.kp svg{width:44px;height:44px;flex:none}.kp>div{min-width:0}.kp small{display:block;font-size:18px;color:#9fd4ff;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kp b{display:block;font-size:34px;line-height:1.1;font-weight:800;white-space:nowrap}.kp span{display:block;font-size:15px;color:#cfe6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kp u{position:absolute;right:9px;bottom:5px;font-size:16px;color:#7fc4ff;text-decoration:none}.kp.sel{border-color:#ffd23f;box-shadow:0 0 16px rgba(255,210,63,.5)}.kp.alarm{border-color:#ff4d4d;animation:al 1s ease-in-out infinite}.kp.near{border-color:#ffb547;box-shadow:0 0 14px rgba(255,181,71,.45)}@keyframes al{50%{box-shadow:0 0 26px rgba(255,60,60,.95);background:linear-gradient(165deg,rgba(120,20,20,.85),rgba(60,8,8,.88))}}:is(#kpi,#kpf).n8 .kp{padding:9px 8px;gap:6px}:is(#kpi,#kpf).n8 .kp svg{width:34px;height:34px}:is(#kpi,#kpf).n8 .kp b{font-size:28px}:is(#kpi,#kpf).n8 .kp small{font-size:16px}:is(#kpi,#kpf).n8 .kp span{font-size:14px}:is(#kpi,#kpf).n7 .kp svg{width:38px;height:38px}:is(#kpi,#kpf).n7 .kp b{font-size:31px}:is(#kpi,#kpf).n9 .kp{padding:8px 6px;gap:5px}:is(#kpi,#kpf).n9 .kp svg{width:30px;height:30px}:is(#kpi,#kpf).n9 .kp b{font-size:25px}:is(#kpi,#kpf).n9 .kp small{font-size:15px}:is(#kpi,#kpf).n9 .kp span{font-size:13px}.kp.off .fl{opacity:.2}.kp.cool .fl{fill:#6fc8ff}.kp.run .fan{transform-origin:18px 24px;animation:sp 1.2s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}:is(#kpi,#kpf).n10 .kp{padding:8px 5px;gap:4px}:is(#kpi,#kpf).n10 .kp svg{width:28px;height:28px}:is(#kpi,#kpf).n10 .kp b{font-size:23px}:is(#kpi,#kpf).n10 .kp small{font-size:14px}:is(#kpi,#kpf).n10 .kp span{font-size:12px}:is(#kpi,#kpf).n11 .kp{padding:7px 4px;gap:3px}:is(#kpi,#kpf).n11 .kp svg{width:24px;height:24px}:is(#kpi,#kpf).n11 .kp b{font-size:21px}:is(#kpi,#kpf).n11 .kp small{font-size:13px}:is(#kpi,#kpf).n11 .kp span{font-size:11px}";
 const CSS = `
 :host{display:block}
 ha-card.mc{overflow:hidden;background:#061018;border-radius:var(--ha-card-border-radius,12px);position:relative}
@@ -141,7 +145,7 @@ svg.flows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;o
 .pl.off{opacity:0}
 #kpi{position:absolute;left:14px;right:14px;top:12px;display:grid;gap:10px;grid-template-columns:repeat(var(--n,6),1fr);touch-action:pan-y}
 .kp.drg{z-index:5;border-color:#ffd23f;box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 18px rgba(255,210,63,.6);transition:none}.kp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.kp{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;min-width:0;border-radius:18px;background:linear-gradient(165deg,rgba(14,36,76,.78),rgba(6,16,36,.82));border:1.5px solid rgba(110,215,255,.55);box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;color:#fff;font:inherit;text-align:left;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.kp{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;min-width:0;border-radius:18px;background:linear-gradient(165deg,rgba(14,36,76,calc(.78*var(--ot,1))),rgba(6,16,36,calc(.82*var(--ot,1))));border:1.5px solid rgba(110,215,255,calc(.55*var(--ot,1)));box-shadow:0 6px 18px rgba(0,0,0,calc(.35*var(--ot,1)));cursor:pointer;color:#fff;font:inherit;text-align:left;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 .kp svg{width:44px;height:44px;flex:none}.kp>div{min-width:0}
 .kp small{display:block;font-size:18px;color:#9fd4ff;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kp b{display:block;font-size:34px;line-height:1.1;font-weight:800;white-space:nowrap}
@@ -345,10 +349,12 @@ class BiwaireMaisonCard extends HTMLElement {
   setConfig(c) {
     if (!c) throw new Error('configuration manquante');
     this._c = Object.assign({ fullscreen_button: true, effects: true, flows: true, tree_lights: true, window_snow: true, fire_anim: true }, c); this._det = null; this._sig = '';
+    this._opa();
     if (this._built) this._render(true);
   }
-  set hass(h) { this._h = h; if (!this._built && this.isConnected) this._build(); else this._tick(); }
+  set hass(h) { this._h = h; if (!this._built && this.isConnected) this._build(); else this._tick(); this._lkHass(); }
   get hass() { return this._h; }
+  _opa() { if (!this._card) return; const o = this._c.opacity_top; this._card.style.setProperty('--ot', o == null || o === '' || isNaN(+o) ? 1 : clamp(+o, 0, 100) / 100); }
   getCardSize() { return 8; }
   getGridOptions() { return { columns: 'full', min_columns: 6 }; }
   connectedCallback() { if (!this._built && this._h) this._build(); if (!this._gUnl) { this._gUnl = () => this._gCtx(); this.addEventListener('pointerdown', this._gUnl, { passive: true }); } }
@@ -362,26 +368,36 @@ class BiwaireMaisonCard extends HTMLElement {
       + '<text><textPath href="#fp_' + k + '"><animate attributeName="startOffset" from="-36" to="0" dur="1s" repeatCount="indefinite"/></textPath></text></g>').join('');
     const nodes = Object.keys(NODES).map(k => '<div class="nd ' + k + ' off" id="n_' + k + '" style="left:' + NODES[k][0] + 'px;top:' + NODES[k][1] + 'px">' + IC[k === 'car' ? 'wb' : k] + '</div>').join('');
     const pills = Object.keys(FLOWS).map(k => '<div class="pl off" id="p_' + k + '"></div>').join('');
-    r.innerHTML = '<style>' + CSS + XC_CSS + '#pop .xc{font-size:19px}#pop .xc-t{font-size:13px}</style><ha-card class="mc"><div class="wr"><div class="st">'
+    r.innerHTML = '<style>' + CSS + XC_CSS + '#pop .xc{font-size:19px}#pop .xc-t{font-size:13px}' + TILE_CSS + BAR_CSS + '#kpf{position:absolute;inset:0;pointer-events:none;z-index:6}:is(#kpi,#kpf) .kp{touch-action:none}#kpi .kp{touch-action:pan-y}#kpf .kp{position:absolute;pointer-events:auto;box-sizing:border-box;touch-action:none}#kpi .gap{flex:0 0 calc((100% - (var(--vn,11) - 1) * 10px)/var(--vn,11));border:2px dashed transparent;border-radius:18px;box-sizing:border-box;pointer-events:none}#kpi.pose .gap{border-color:rgba(255,210,63,.45)}#kpi.pose>.vise{outline:3px solid #ffd23f;outline-offset:-3px;border-radius:18px}</style><ha-card class="mc"><div class="wr"><div class="st">'
       + '<img class="bg" id="bgA" alt=""><img class="bg" id="bgB" alt="">'
       + '<div class="fx" id="fx"><i class="r1"></i><i class="r2"></i><i class="s1"></i><i class="s2"></i><i class="fl"></i></div>'
       + '<div class="tl" id="tl">' + TREE_HTML + '</div><div class="ws" id="ws"><i class="w1"></i><i class="w2"></i></div><div class="fire" id="fire"><i class="f1"></i><i class="f2"></i><u></u></div>'
       + '<img class="car" id="car" alt="" style="display:none">'
       + '<svg class="flows" viewBox="0 0 ' + W0 + ' ' + H0 + '"><defs><filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter><filter id="blur2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
       + '<path id="cable" class="cb" d="' + CABLE + '" style="display:none"/>' + flows + '</svg>'
-      + nodes + pills + '<div id="kpi"></div><div id="bats"></div><div id="pop" style="display:none"></div>'
-      + '</div><div class="fsb" id="fsb" title="Plein écran">⛶</div></div></ha-card>';
-    const $ = id => r.getElementById(id); this.$ = $; this._card = r.querySelector('ha-card');
+      + nodes + pills + '<div id="kpi"></div><div id="kpf"></div><div class="kar" id="kal">‹</div><div class="kar" id="kar">›</div><div class="mnb" id="mnb" title="Lumières et prises"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="3"/></svg></div><div id="bats"></div><div id="pop" style="display:none"></div><div id="mnv" style="display:none"></div><div id="mnu" style="display:none"></div>'
+      + '</div><div class="fsb" id="fsb" title="Plein écran">⛶</div><div class="fsb" id="rst" title="Remettre les tuiles à leur place" style="display:none;right:54px">↺</div></div></ha-card>';
+    const $ = id => r.getElementById(id); this.$ = $; this._card = r.querySelector('ha-card'); this._opa();
     const wr = r.querySelector('.wr'), st = r.querySelector('.st');
-    const fit = () => { const w = wr.clientWidth; if (w) st.style.setProperty('--s', (w / W0).toFixed(5)); };
+    const fit = () => { const w = wr.clientWidth; if (w) st.style.setProperty('--s', (w / W0).toFixed(5)); this._kpiUi(); };
     this._ro = new ResizeObserver(fit); this._ro.observe(wr); fit();
     // milieux des flux, pour y poser les étiquettes de puissance
     Object.keys(FLOWS).forEach(k => { const p = $('fp_' + k); let m = [0, 0]; try { const L = p.getTotalLength(), q = p.getPointAtLength(L * (FLOWS[k].at || .5)); this._len = this._len || {}; this._len[k] = L; m = [q.x, q.y]; } catch (e) { } const pl = $('p_' + k); pl.style.left = m[0] + 'px'; pl.style.top = m[1] + 'px'; pl.style.color = FLOWS[k].col; });
     $('fsb').onclick = e => this._fs(e, fit);
-    this._dragInit($('kpi'));
+    this._dragInit();
+    $('rst').onclick = e => { e.stopPropagation(); this._posSave(null); this._slotSave(null); this._ordSave(null); this._sig = ''; this._tiles(this._D || {}, true); };
+    $('kpf').addEventListener('click', e => { const t = e.target.closest('.kp'); if (!t) return; e.stopPropagation(); if (this._noClick && Date.now() - this._noClick < 500) return; this._open(this._open_k === t.dataset.k ? null : t.dataset.k); });
+    $('mnb').addEventListener('click', e => { e.stopPropagation(); this._open(null); this._mnuOpen(); });
+    $('mnv').addEventListener('click', e => { e.stopPropagation(); this._mnuClose(); });
+    $('mnu').addEventListener('click', e => this._mnuClick(e));
+    $('kal').addEventListener('click', e => { e.stopPropagation(); const k = $('kpi'); k.scrollBy({ left: -(k.querySelector('.kp').offsetWidth + 10) * (this._pt ? 4 : 3), behavior: 'smooth' }); });
+    $('kar').addEventListener('click', e => { e.stopPropagation(); const k = $('kpi'); k.scrollBy({ left: (k.querySelector('.kp').offsetWidth + 10) * (this._pt ? 4 : 3), behavior: 'smooth' }); });
+    $('kpi').addEventListener('scroll', () => this._kpiUi());
+    st.addEventListener('click', () => this._mnuClose());
     $('kpi').addEventListener('click', e => { const t = e.target.closest('.kp'); if (!t) return; e.stopPropagation(); if (this._noClick && Date.now() - this._noClick < 500) return; this._open(this._open_k === t.dataset.k ? null : t.dataset.k); });
     $('pop').addEventListener('click', e => this._popClick(e));
-    $('pop').addEventListener('change', e => { if (xcChange(this._h, e)) { e.stopPropagation(); setTimeout(() => { this._ph = ''; this._drawPop(); }, 600); } });
+    $('pop').addEventListener('input', e => { const t = e.target, g = t && t.getAttribute && t.getAttribute('data-lg'); if (!g) return; e.stopPropagation(); const em = t.parentNode && t.parentNode.querySelector('em'); if (em) em.textContent = t.value + (g.slice(0, 2) === 'br' ? ' %' : ' K'); });
+    $('pop').addEventListener('change', e => { if (this._lgChange(e)) { e.stopPropagation(); return; } if (xcChange(this._h, e)) { e.stopPropagation(); setTimeout(() => { this._ph = ''; this._drawPop(); }, 600); } });
     $('bats').addEventListener('click', e => { const t = e.target.closest('.bc'); if (!t) return; e.stopPropagation(); const b = this._bats()[+t.dataset.i]; b && this._more(b.level || b.power || b.power_in); });
     $('car').addEventListener('click', e => { e.stopPropagation(); this._open('ev'); });
     const NI = { sol: 'sol', home: 'hou', grid: 'grd', bat: 'bat', car: 'ev', ecs: 'ecs', pac: 'pac' };
@@ -554,7 +570,7 @@ class BiwaireMaisonCard extends HTMLElement {
     if (!this._built || !this._h) return; this._last = Date.now();
     let D; try { D = this._D = this._data(); } catch (e) { console.error('[maison-card]', e); return; }
     try { this._setScene(this._sceneKey(D)); } catch (e) { console.error('[maison-card] scène', e); }
-    this._car(D); this._flows(D); this._tiles(D, force); this._batsDraw(D); this._drawPop();
+    this._car(D); this._flows(D); this._tiles(D, force); this._kpiUi(); this._mnuDraw(); this._batsDraw(D); this._drawPop();
     this.$('fsb').style.display = this._c.fullscreen_button === false ? 'none' : '';
   }
   _car(D) {
@@ -609,6 +625,9 @@ class BiwaireMaisonCard extends HTMLElement {
     if (hp.entity || hp.power || hp.temperature) K.push('pac');
     if (xcHas(c.pool)) K.push('pool');
     if (this._cams().length) K.push('cam');
+    if (this._lights().length) K.push('lgt');
+    this._links().forEach((x, i) => K.push('lk' + i));
+    const hid = Array.isArray(c.hide_tiles) ? c.hide_tiles : []; if (hid.length) for (let i = K.length - 1; i >= 0; i--) if (hid.indexOf(K[i]) >= 0) K.splice(i, 1);
     const ord = Array.isArray(c.tile_order) && c.tile_order.length ? c.tile_order : this._ordLoad();
     if (ord && ord.length) { const ix = k => { const i = ord.indexOf(k); return i < 0 ? 99 + K.indexOf(k) : i; }; K.sort((a, b) => ix(a) - ix(b)); }
     return K;
@@ -618,37 +637,156 @@ class BiwaireMaisonCard extends HTMLElement {
     const v = this._c.car2 || {}, pw = v.power ? Math.max(0, this._num(v.power) || 0) : null, st = this._st(v.charging);
     return { soc: this._num(v.soc), range: this._num(v.range), pw, on: (pw != null && pw > 50) || !!(st && st.state === 'on') };
   }
+  _links() { const L = this._c.linked_cards; return Array.isArray(L) ? L.filter(x => x && x.card && x.card.type) : []; }
+  _lgNorm(a) { return (Array.isArray(a) ? a : []).map(x => typeof x === 'string' ? { entity: x } : x).filter(x => x && x.entity); }
+  /* pièces : [{name, items}] ; les lumières hors pièce vont dans « Autres » quand il existe des pièces */
+  _lgRooms() {
+    const R = (Array.isArray(this._c.light_rooms) ? this._c.light_rooms : []).filter(r => r && r.name).map(r => ({ name: String(r.name), items: this._lgNorm(r.entities) })).filter(r => r.items.length);
+    const used = {}; R.forEach(r => r.items.forEach(x => { used[x.entity] = 1; }));
+    const o = this._lgNorm(this._c.lights).filter(x => !used[x.entity]); if (R.length && o.length) R.push({ name: 'Autres', items: o });
+    return R;
+  }
+  _lights() {
+    const seen = {}, out = [], add = x => { if (!seen[x.entity]) { seen[x.entity] = 1; out.push(x); } };
+    (Array.isArray(this._c.light_rooms) ? this._c.light_rooms : []).forEach(r => r && this._lgNorm(r.entities).forEach(add)); this._lgNorm(this._c.lights).forEach(add); return out;
+  }
+  /* lumières de l'onglet affiché (-1 = toutes) */
+  _lgCur() { const R = this._lgRooms(); if (!R.length) return this._lights(); const i = this._lgSel == null ? 0 : this._lgSel; return i < 0 || i >= R.length ? this._lights() : R[i].items; }
   _cams() { return (Array.isArray(this._c.cameras) ? this._c.cameras : []).map(x => typeof x === 'string' ? { entity: x } : x).filter(x => x && x.entity); }
   _ordKey() { return 'biwaire-maison-card-ordre-' + ((this._c && this._c.title) || location.pathname); }
   _ordLoad() { try { return JSON.parse(localStorage.getItem(this._ordKey()) || 'null'); } catch (e) { return null; } }
   _ordSave(o) { try { localStorage.setItem(this._ordKey(), JSON.stringify(o)); } catch (e) { } }
   /* appui long sur une tuile du haut, puis glisser : les tuiles changent de place et restent alignées */
-  _dragInit(kpi) {
-    let hold = null, drag = null;
-    const end = () => { clearTimeout(hold); hold = null; if (!drag) return; const el = drag.el; el.classList.remove('drg'); el.style.transform = '';
-      const o = [...kpi.querySelectorAll('.kp')].map(x => x.dataset.k); this._ordSave(o); this._sig = o.join(','); this._noClick = Date.now(); drag = null; };
-    kpi.addEventListener('pointerdown', e => {
-      const el = e.target.closest('.kp'); if (!el || this._c.move_tiles === false || (Array.isArray(this._c.tile_order) && this._c.tile_order.length)) return;
-      const x0 = e.clientX, y0 = e.clientY, pid = e.pointerId;
-      clearTimeout(hold); hold = setTimeout(() => { hold = null; drag = { el, x0 }; el.classList.add('drg'); try { kpi.setPointerCapture(pid); } catch (x) { } if (navigator.vibrate) try { navigator.vibrate(25); } catch (x) { } this._open(null); }, 450);
-      drag = null; this._p0 = [x0, y0];
-    });
-    kpi.addEventListener('pointermove', e => {
-      if (hold && this._p0 && Math.hypot(e.clientX - this._p0[0], e.clientY - this._p0[1]) > 10) { clearTimeout(hold); hold = null; }
+  /* placement libre enregistré : { tuile: [x, y, largeur] } dans le repère 1600 × 900 */
+  _posKey() { return 'biwaire-maison-card-libre-' + ((this._c && this._c.title) || location.pathname); }
+  _posLoad() { if (this._c.move_tiles === false) return {}; try { return JSON.parse(localStorage.getItem(this._posKey()) || 'null') || {}; } catch (e) { return {}; } }
+  _posSave(o) { this._free = o; try { if (o && Object.keys(o).length) localStorage.setItem(this._posKey(), JSON.stringify(o)); else localStorage.removeItem(this._posKey()); } catch (e) { } }
+  /* ligne du haut : une liste de places, une place vide (null) reste vide, rien ne se regroupe */
+  _slotKey() { return this._posKey() + '-ligne'; }
+  _slotLoad() { if (this._c.move_tiles === false || (Array.isArray(this._c.tile_order) && this._c.tile_order.length)) return null; try { const s = JSON.parse(localStorage.getItem(this._slotKey()) || 'null'); return Array.isArray(s) ? s : null; } catch (e) { return null; } }
+  _slotSave(s) { try { if (s) { while (s.length && !s[s.length - 1]) s.pop(); localStorage.setItem(this._slotKey(), JSON.stringify(s)); } else localStorage.removeItem(this._slotKey()); } catch (e) { } }
+  _slots(K) {
+    const P = this._posLoad(), old = this._slotLoad(), seen = {};
+    const s = (old || K).filter(k => !k || (K.indexOf(k) >= 0 && !seen[k] && (seen[k] = 1))).map(k => k && !P[k] ? k : null);
+    K.forEach(k => { if (!P[k] && s.indexOf(k) < 0) s.push(k); });
+    return s;
+  }
+  _place(K) {
+    const kpi = this.$('kpi'), kpf = this.$('kpf'), P = this._posLoad(), els = {}; let n = 0;
+    kpi.querySelectorAll('.kp').forEach(e => { els[e.dataset.k] = e; });
+    const S = this._slots(K);
+    K.forEach(k => { const e = els[k], q = P[k]; if (!e || !q) return; n++; e.style.left = q[0] + 'px'; e.style.top = q[1] + 'px'; e.style.width = q[2] + 'px'; kpf.appendChild(e); });
+    while (S.length && !S[S.length - 1]) S.pop();
+    S.forEach(k => { if (k && els[k]) kpi.appendChild(els[k]); else { const h = document.createElement('div'); h.className = 'gap'; kpi.appendChild(h); } });
+    this.$('rst').style.display = n || this._slotLoad() ? '' : 'none';
+  }
+  /* appui long sur une tuile puis glisser : dans la ligne elle change de rang, ailleurs elle reste où on la pose */
+  _dragInit() {
+    let hold = null, drag = null, pan = null, p0 = null, sl0 = 0;
+    const kpi = this.$('kpi'), kpf = this.$('kpf');
+    const scale = () => (kpf.getBoundingClientRect().width / kpf.offsetWidth) || 1;
+    const mark = i => { [...kpi.children].forEach((c, j) => c.classList.toggle('vise', j === i)); };
+    const end = () => {
+      clearTimeout(hold); hold = null;
+      if (pan) { pan = null; this._noClick = Date.now(); }
+      if (!drag) return; const d = drag, el = d.el, k = el.dataset.k, P = this._posLoad(), S = d.slots; drag = null; el.classList.remove('drg'); kpi.classList.remove('pose');
+      if (d.to != null) {
+        const other = S[d.to] || null; delete P[k];
+        while (S.length < d.to) S.push(null);
+        S[d.to] = k;
+        if (other && other !== k) { const h = d.from != null ? d.from : S.indexOf(null); if (h >= 0) S[h] = other; else S.push(other); }
+      } else P[k] = [Math.round(parseFloat(el.style.left)), Math.round(parseFloat(el.style.top)), Math.round(parseFloat(el.style.width))];
+      this._posSave(P); this._slotSave(S);
+      const x = kpi.scrollLeft; el.remove(); this._sig = ''; this._tiles(this._D || {}, false); kpi.scrollLeft = x;
+      this._noClick = Date.now(); this._kpiUi();
+    };
+    const move = e => {
+      if (hold && p0 && Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 12) {
+        clearTimeout(hold); hold = null;
+        if (p0[2] && Math.abs(e.clientX - p0[0]) > Math.abs(e.clientY - p0[1])) { pan = true; try { kpi.setPointerCapture(e.pointerId); } catch (x) { } }
+      }
+      if (pan && !drag) { kpi.scrollLeft = sl0 - (e.clientX - p0[0]) / scale(); return; }
       if (!drag) return; e.preventDefault();
-      const r = kpi.getBoundingClientRect(), L = [...kpi.querySelectorAll('.kp')], n = L.length, i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n))), cur = L.indexOf(drag.el);
-      if (i !== cur) { const ref = L[i]; kpi.insertBefore(drag.el, i > cur ? ref.nextSibling : ref); drag.x0 += (drag.el.getBoundingClientRect().left - (drag.lx || drag.el.getBoundingClientRect().left)); }
-      const s = (r.width / kpi.offsetWidth) || 1, cell = r.width / n, left = r.left + cell * L.indexOf(drag.el);
-      const now = kpi.querySelectorAll('.kp'), j = [...now].indexOf(drag.el), base = r.left + cell * j + cell / 2;
-      drag.el.style.transform = 'translateX(' + ((e.clientX - base) / s) + 'px) scale(1.06)';
+      const s = scale(), o = kpf.getBoundingClientRect(), el = drag.el, w = el.offsetWidth, h = el.offsetHeight;
+      el.style.left = Math.max(0, Math.min(kpf.offsetWidth - w, (e.clientX - o.left) / s - drag.dx)) + 'px';
+      el.style.top = Math.max(0, Math.min(kpf.offsetHeight - h, (e.clientY - o.top) / s - drag.dy)) + 'px';
+      const r = kpi.getBoundingClientRect();
+      if (e.clientY > r.bottom + 10 * s) { drag.to = null; mark(-1); return; }
+      if (e.clientX < r.left + 40) kpi.scrollLeft -= 14; else if (e.clientX > r.right - 40) kpi.scrollLeft += 14;
+      const one = kpi.firstElementChild, cw = (one ? one.offsetWidth : w) + 10;
+      let i = Math.max(0, Math.floor(((e.clientX - r.left) / s + kpi.scrollLeft - 4) / cw));
+      const vn = +kpi.style.getPropertyValue('--vn') || 11; i = Math.min(i, Math.max(drag.slots.length, vn - 1));
+      while (kpi.children.length <= i) { const h = document.createElement('div'); h.className = 'gap'; kpi.appendChild(h); }
+      drag.to = i; mark(i);
+    };
+    [kpi, kpf].forEach(box => {
+      box.addEventListener('pointerdown', e => {
+        const el = e.target.closest('.kp'); if (!el || this._c.move_tiles === false || (Array.isArray(this._c.tile_order) && this._c.tile_order.length)) return;
+        if (e.pointerType === 'mouse') { e.preventDefault(); const sel = window.getSelection && window.getSelection(); sel && sel.removeAllRanges(); }
+        const pid = e.pointerId; p0 = [e.clientX, e.clientY, box === kpi]; sl0 = kpi.scrollLeft; drag = null; pan = null; clearTimeout(hold);
+        hold = setTimeout(() => {
+          hold = null; const s = scale(), o = kpf.getBoundingClientRect(), b = el.getBoundingClientRect(), w = el.offsetWidth;
+          const K = this._kinds(), slots = this._slots(K), k = el.dataset.k, from = el.parentNode === kpi ? [...kpi.children].indexOf(el) : null;
+          if (from != null) { while (slots.length <= from) slots.push(null); slots[from] = null; }
+          drag = { el, dx: (p0[0] - b.left) / s, dy: (p0[1] - b.top) / s, slots, from, to: from }; this._open(null); kpi.classList.add('pose');
+          if (from != null) { const h = document.createElement('div'); h.className = 'gap'; kpi.insertBefore(h, el); mark(from); }
+          el.style.width = w + 'px'; el.style.left = (b.left - o.left) / s + 'px'; el.style.top = (b.top - o.top) / s + 'px'; el.classList.add('drg'); kpf.appendChild(el);
+          try { kpf.setPointerCapture(pid); } catch (x) { } if (navigator.vibrate) try { navigator.vibrate(25); } catch (x) { }
+        }, 450);
+      });
+      box.addEventListener('pointermove', move); box.addEventListener('dragstart', e => e.preventDefault());
+      box.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
+      ['pointerup', 'pointercancel'].forEach(t => box.addEventListener(t, end));
+      box.addEventListener('contextmenu', e => { if (drag || this._noClick && Date.now() - this._noClick < 600) e.preventDefault(); });
     });
-    ['pointerup', 'pointercancel'].forEach(t => kpi.addEventListener(t, end));
-    kpi.addEventListener('contextmenu', e => { if (drag || hold === null && this._noClick && Date.now() - this._noClick < 600) e.preventDefault(); });
   }
   _zones() { const e = (this._c.heating || {}).entity; return (Array.isArray(e) ? e : e ? [e] : []).filter(Boolean); }
   _zone() { const Z = this._zones(); if ((this._zsel || 0) >= Z.length) this._zsel = 0; return Z[this._zsel || 0] || null; }
+  _kpiUi() {
+    const k = this.$ && this.$('kpi'); if (!k || !k.querySelector('.kp')) return; const l = this.$('kal'), rr = this.$('kar'), m = this.$('mnb'), has = this._lights().length > 0;
+    m.style.display = has ? 'flex' : 'none';
+    const S = (this._card.clientWidth || W0) / W0, big = S * W0 < 1100, a = big ? 44 : 30, b = big ? 50 : 36, g = big ? 26 : 4, cx = 32;
+    this._card.classList.toggle('smw', big);
+    const t = k.offsetTop, h = k.offsetHeight, mx = k.scrollWidth - k.clientWidth, x = k.scrollLeft, y0 = t + h + (big ? 6 : 2), y1 = y0 + a + g;
+    l.style.top = rr.style.top = y0 + 'px'; l.style.left = (cx - a / 2) + 'px'; rr.style.right = (cx - a / 2) + 'px';
+    m.style.top = y1 + 'px'; m.style.right = (cx - b / 2) + 'px';
+    l.style.display = x > 3 ? 'flex' : 'none'; rr.style.display = x < mx - 3 ? 'flex' : 'none';
+    const P = this.$('pop').getBoundingClientRect(), op = !!this._open_k && P.width > 0;
+    [m, l, rr].forEach(e => { const r = e.getBoundingClientRect(); e.style.visibility = op && r.width > 0 && r.left < P.right && P.left < r.right && r.top < P.bottom && P.top < r.bottom ? 'hidden' : ''; });
+  }
+  /* menu « Lumières et prises » */
+  _mnItems() { const R = this._lgRooms(), i = this._mnSel == null ? 0 : this._mnSel; return R.length && i >= 0 && i < R.length ? R[i].items : this._lights(); }
+  _mnuOpen() { if (this._mnSel == null || this._mnSel >= this._lgRooms().length) this._mnSel = this._lgRooms().length ? 0 : -1; this._mnOpen = true; this._card.classList.add('mnop'); this._mnH = ''; this.$('mnv').style.display = ''; this.$('mnu').style.display = ''; this._mnuDraw(); }
+  _mnuClose() { if (!this._mnOpen) return; this._mnOpen = false; this._card.classList.remove('mnop'); this.$('mnv').style.display = 'none'; this.$('mnu').style.display = 'none'; }
+  _mnuDraw() {
+    if (!this._mnOpen) return; const R = this._lgRooms(), sel = this._mnSel == null ? 0 : this._mnSel, st = x => { const s = this._st(x.entity); return s ? s.state : 'na'; };
+    const cnt = L => { const on = L.filter(x => st(x) === 'on').length; return '(' + on + '/' + L.length + ')'; };
+    const PW = '<svg viewBox="0 0 32 32"><path d="M16 5v10"/><path d="M9.5 8.5a9.5 9.5 0 1 0 13 0"/></svg>', BU = '<svg viewBox="0 0 32 32"><path d="M11 20c0-3-3-4-3-8a8 8 0 0 1 16 0c0 4-3 5-3 8z"/><path d="M12 25h8M13.5 29h5"/></svg>';
+    let h = '<div class="mh"><b>Lumières et prises</b><span data-m="x">×</span></div><div class="mtb">';
+    R.forEach((r, i) => { h += '<div class="mnt' + (sel === i ? ' on' : '') + '" data-m="t:' + i + '">' + es(r.name) + '<small>' + cnt(r.items) + '</small></div>'; });
+    if (R.length !== 1) h += '<div class="mnt' + (sel === -1 || !R.length ? ' on' : '') + '" data-m="t:-1">Toutes<small>' + cnt(this._lights()) + '</small></div>';
+    h += '</div>'; const L = this._mnItems(); h += '<div class="mgr">';
+    L.forEach(x => { const s = this._st(x.entity), a = s ? s.state : 'na', on = a === 'on', na = a === 'na' || a === 'unavailable' || a === 'unknown', lt = x.entity.split('.')[0] === 'light';
+      h += '<div class="mnc' + (on ? ' on' : '') + (na ? ' na' : '') + '" data-m="e:' + es(x.entity) + '">' + (lt ? BU : PW) + '<div><b>' + es(x.name || this._name(x.entity)) + '</b><small>' + (na ? 'indisponible' : on ? 'Allumé' : 'Éteint') + '</small></div><i class="mng"></i></div>'; });
+    if (!L.length) h += '<div class="mno">Aucune lumière ni prise</div>';
+    h += '</div><div class="mfo"><span data-m="a:on">Tout allumer</span><span data-m="a:off">Tout éteindre</span>' + (L.some(x => x.entity.split('.')[0] === 'light') ? '<span data-m="set">⚙ Luminosité et couleurs</span>' : '') + '</div>';
+    if (h !== this._mnH) { this.$('mnu').innerHTML = h; this._mnH = h; }
+  }
+  _mnuClick(e) {
+    e.stopPropagation(); let el = e.target; const box = this.$('mnu');
+    while (el && el !== box) { const m = el.getAttribute && el.getAttribute('data-m'); if (m) { this._mnuAct(m); return; } el = el.parentNode; }
+  }
+  _mnuAct(m) {
+    const p = m.split(':'); if (m === 'x') { this._mnuClose(); return; }
+    if (p[0] === 't') { this._mnSel = +p[1]; this._mnuDraw(); return; }
+    if (p[0] === 'e') { const id = m.slice(2), s = this._st(id); this._call(id.split('.')[0] === 'light' ? 'light' : 'homeassistant', s && s.state === 'on' ? 'turn_off' : 'turn_on', { entity_id: id }); }
+    else if (p[0] === 'a') this._call('homeassistant', p[1] === 'on' ? 'turn_on' : 'turn_off', { entity_id: this._mnItems().map(x => x.entity) });
+    else if (m === 'set') { const R = this._lgRooms(); this._lgSel = this._mnSel == null ? 0 : this._mnSel; if (R.length && this._lgSel >= R.length) this._lgSel = -1; this._mnuClose(); this._open('lgt'); return; }
+    setTimeout(() => this._mnuDraw(), 700);
+  }
   _tileVal(k, D) {
     const c = this._c, wh = c.water_heater || {}, hp = c.heating || {};
+    if (/^lk\d+$/.test(k)) { const x = this._links()[+k.slice(2)] || {}; return { n: x.name || 'Carte', ic: IC.lk, v: 'Ouvrir', col: '#7fe3ff', s: ' ' }; }
     switch (k) {
       case 'sol': return { n: 'Solaire', ic: IC.sol, v: fw(D.pv), col: D.pv > 20 ? '#ffd23f' : '#fff', s: D.today != null ? 'Prévu ' + fK(D.today) : Math.round(clamp(D.pv / D.pvMax, 0, 1) * 100) + ' % du max' };
       case 'hou': return { n: 'Maison', ic: IC.home, v: fw(D.house), s: 'Autonomie ' + Math.round(D.auto * 100) + ' %' };
@@ -661,6 +799,8 @@ class BiwaireMaisonCard extends HTMLElement {
         return r; }
       case 'cam': { const L = this._cams(), ok = L.filter(x => { const s = this._st(x.entity); return s && s.state !== 'unavailable'; }).length;
         return { n: 'Caméras', ic: IC.cam, v: String(L.length), col: ok === L.length ? '#7fe3ff' : '#ffb547', s: ok === L.length ? L.map(x => x.name || this._name(x.entity)).join(', ') : (L.length - ok) + ' indisponible' + (L.length - ok > 1 ? 's' : '') }; }
+      case 'lgt': { const L = this._lights(), ss = L.map(x => this._st(x.entity)), on = ss.filter(x => x && x.state === 'on').length, ok = ss.filter(x => x && x.state !== 'unavailable').length;
+        return { n: 'Lumières', ic: IC.lgt, v: ok ? on + ' / ' + L.length : '—', col: on ? '#ffd76a' : '#fff', s: !ok ? 'Indisponibles' : on ? (on > 1 ? 'allumées' : 'allumée') : 'Tout éteint', cls: on ? '' : 'off' }; }
       case 'pool': { const P = c.pool || {}, se = P.state_entity && this._st(P.state_entity); let tm = null;
         xcSections(P).forEach(sc => sc.controls.forEach(x => { const t = /^timer\./.test(x.entity) && this._st(x.entity); if (t && t.state === 'active') tm = xcTimer(t); }));
         const sl = (xcSections(P).find(sc => sc.slots.length) || {}).slots, st0 = sl && sl[0] ? [sl[0].start, sl[0].end].map(x => { const v = x && this._st(x); return v ? String(v.state).slice(-8, -3) : '?'; }) : null;
@@ -704,11 +844,11 @@ class BiwaireMaisonCard extends HTMLElement {
   _tiles(D, force) {
     const K = this._kinds(), sig = K.join(','), kpi = this.$('kpi');
     if (sig !== this._sig || force) {
-      this._sig = sig; kpi.style.setProperty('--n', K.length); kpi.className = 'n' + K.length;
-      kpi.innerHTML = K.map(k => '<div class="kp" data-k="' + k + '"><i class="ic"></i><div><small></small><b></b><span></span></div><u>▾</u></div>').join('');
-      if (this._open_k && K.indexOf(this._open_k) < 0 && !['ev', 'ev2', 'ecs', 'pac'].includes(this._open_k)) this._open(null);
+      this._sig = sig; kpi.className = 'n' + Math.max(7, Math.min(11, K.length)); kpi.style.setProperty('--vn', Math.max(7, Math.min(11, K.length)));
+      this.$('kpf').innerHTML = ''; kpi.innerHTML = K.map(k => '<div class="kp" data-k="' + k + '"><i class="ic"></i><div><small></small><b></b><span></span></div><u>▾</u></div>').join(''); this.$('kpf').className = kpi.className; this._place(K);
+      if (this._open_k && K.indexOf(this._open_k) < 0 && !['ev', 'ev2', 'ecs', 'pac', 'lgt'].includes(this._open_k)) this._open(null);
     }
-    kpi.querySelectorAll('.kp').forEach(el => {
+    [...kpi.querySelectorAll('.kp'), ...this.$('kpf').querySelectorAll('.kp')].forEach(el => {
       const k = el.dataset.k, r = this._tileVal(k, D), ic = el.querySelector('.ic');
       if (ic.dataset.k !== k) { ic.outerHTML = r.ic || ''; el.querySelector('svg') && (el.querySelector('svg').classList.add('ic'), el.querySelector('svg').dataset.k = k); }
       const sm = el.querySelector('small'), b = el.querySelector('b'), s = el.querySelector('div span');
@@ -744,6 +884,7 @@ class BiwaireMaisonCard extends HTMLElement {
   _list(c) { return ((c && c.entities) || []).map(e => typeof e === 'string' ? { entity: e } : e).filter(e => e && e.entity); }
   _popBody(k, D) {
     const c = this._c, R = this._row.bind(this), e = c.entities || {}; let h = '';
+    if (/^lk\d+$/.test(k)) return ['<div class="lkh"></div>'];
     const sum = a => '<div class="sum">' + a.filter(Boolean).map(x => '<div' + (x[2] ? ' data-id="' + es(x[2]) + '"' : '') + '>' + x[0] + '<b' + (x[3] ? ' style="color:' + x[3] + '"' : '') + '>' + x[1] + '</b></div>').join('') + '</div>';
     if (k === 'sol') {
       const si = c.solar_info || {}, pz = pr(si.price), mo = this._kwh(si.month), yr = this._kwh(si.year), tot = this._kwh(si.total), td = this._kwh(si.today), sav = si.savings ? this._num(si.savings) : null;
@@ -846,6 +987,29 @@ class BiwaireMaisonCard extends HTMLElement {
       return [h, hp, 'Chauffage → Autres entités : température extérieure de la PAC, consommation du jour, COP…'];
     }
     if (k === 'pool') return [xcHtml(this._h, c.pool, this._xp)];
+    if (k === 'lgt') {
+      const R = this._lgRooms(), L = this._lgCur(), hex = a => a && a.length >= 3 ? '#' + a.slice(0, 3).map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('') : '#ffffff';
+      const SW = [[255, 255, 255], [255, 190, 110], [255, 60, 60], [255, 140, 30], [255, 225, 40], [60, 220, 90], [40, 220, 220], [60, 120, 255], [170, 80, 255], [255, 80, 200]];
+      const sel = this._lgSel == null || this._lgSel >= R.length ? 0 : this._lgSel; h = '';
+      if (R.length) h += '<div class="lgt">' + R.map((r, i) => '<span class="bt' + (sel === i ? ' on' : '') + '" data-act="lg:r:' + i + '">' + es(r.name) + '</span>').join('') + '<span class="bt' + (this._lgSel === -1 ? ' on' : '') + '" data-act="lg:r:-1">Toutes</span></div>';
+      h += '<div class="lgb"><span class="bt" data-act="lg:all:on">Tout allumer</span><span class="bt" data-act="lg:all:off">Tout éteindre</span></div>';
+      h += L.length > 5 ? '<div class="lgg">' : '';
+      L.forEach(x => {
+        const s = this._st(x.entity), nm = es(x.name || this._name(x.entity));
+        if (!s) { h += '<div class="lg"><div class="lgh"><span class="lgn">' + nm + '</span></div><div class="no">Entité introuvable : ' + es(x.entity) + '</div></div>'; return; }
+        const a = s.attributes || {}, on = s.state === 'on', na = s.state === 'unavailable' || s.state === 'unknown', md = a.supported_color_modes || [];
+        const hasBr = md.some(m => m !== 'onoff'), hasCt = md.indexOf('color_temp') >= 0, hasCol = md.some(m => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww'].indexOf(m) >= 0);
+        h += '<div class="lg"><div class="lgh"><span class="lgn" data-id="' + es(x.entity) + '">' + nm + '</span><span class="lsw' + (on ? ' on' : '') + (na ? ' na' : '') + '" data-act="lg:t:' + es(x.entity) + '"></span></div>';
+        if (on) {
+          if (hasBr) { const b = a.brightness != null ? Math.max(1, Math.round(a.brightness / 2.55)) : 100; h += '<div class="lgr"><span>☀️</span><input type="range" min="1" max="100" step="1" value="' + b + '" data-lg="br:' + es(x.entity) + '"><em>' + b + ' %</em></div>'; }
+          if (hasCt) { const mn = Math.round(a.min_color_temp_kelvin || 2000), mx = Math.round(a.max_color_temp_kelvin || 6500), k0 = Math.max(mn, Math.min(mx, Math.round(a.color_temp_kelvin || (mn + mx) / 2))); h += '<div class="lgr"><span>🌡️</span><input class="ct" type="range" min="' + mn + '" max="' + mx + '" step="50" value="' + k0 + '" data-lg="ct:' + es(x.entity) + '"><em>' + k0 + ' K</em></div>'; }
+          if (hasCol) { h += '<div class="lgc">' + SW.map(c => '<span class="sq" style="background:rgb(' + c.join(',') + ')" data-act="lg:c:' + es(x.entity) + ':' + c.join(',') + '"></span>').join('') + '<input type="color" value="' + hex(a.rgb_color) + '" data-lg="co:' + es(x.entity) + '"></div>'; }
+        }
+        h += '</div>';
+      });
+      h += L.length > 5 ? '</div>' : '';
+      return [h];
+    }
     if (k === 'cam') {
       const t = Math.floor(Date.now() / 10000), H = this._h;
       h = '<div class="cams">' + this._cams().map(x => { const s = this._st(x.entity), pic = s && s.attributes && s.attributes.entity_picture, nm = es(x.name || this._name(x.entity));
@@ -855,17 +1019,44 @@ class BiwaireMaisonCard extends HTMLElement {
     }
     return [''];
   }
+  _lkMount(k, P) {
+    const i = +k.slice(2), x = this._links()[i], box = P.querySelector('.lkh'); if (!x || !box) return;
+    this._lkc = this._lkc || {}; const sg = JSON.stringify(x.card); let r = this._lkc[k];
+    if (!r || r.sg !== sg) {
+      r = this._lkc[k] = { sg, el: null }; const mk = (el) => { r.el = el; el.hass = this._h; if (box.isConnected) { box.innerHTML = ''; box.appendChild(el); this._lkFit(box); } };
+      box.innerHTML = '<div class="no">Chargement…</div>';
+      try {
+        const f = window.loadCardHelpers ? window.loadCardHelpers() : Promise.reject();
+        f.then(hp => hp.createCardElement(x.card)).then(mk).catch(() => { try { const el = document.createElement(x.card.type.replace(/^custom:/, '')); el.setConfig && el.setConfig(x.card); mk(el); } catch (e) { box.innerHTML = '<div class="no">Carte introuvable : ' + es(x.card.type) + '</div>'; } });
+      } catch (e) { box.innerHTML = '<div class="no">Carte introuvable : ' + es(x.card.type) + '</div>'; }
+    } else if (r.el && r.el.parentNode !== box && !(r.el.parentNode && r.el.parentNode.parentNode === box)) { box.innerHTML = ''; box.appendChild(r.el); this._lkFit(box); }
+  }
+  _minFont() {   // taille de police minimale imposée par l'appareil (réglage Android / WebView), mesurée avec un texte de 4 px
+    if (this._mf != null) return this._mf; const d = document.createElement('span'); d.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:4px/1 Roboto,sans-serif;left:0;top:0'; d.textContent = 'MMMMMMMMMM'; this._card.appendChild(d);
+    const w4 = d.getBoundingClientRect().width; d.style.fontSize = '40px'; const w40 = d.getBoundingClientRect().width; d.remove(); const m = w40 ? 40 * (w4 / w40) : 4; return (this._mf = Math.round(m * 10) / 10); }
+  _lkFit(box) {   // carte liée dessinée plus large que la fenêtre puis réduite, si l'appareil gonfle les petits textes (sinon rien ne change)
+    if (!box || !box.isConnected) return; const el = box.firstElementChild; if (!el || el.classList.contains('no')) return;
+    const mf = this._minFont(), need = mf > 4.6 ? Math.min(2, Math.max(1, mf / 9)) : 1;   // 4,6 = marge de mesure ; 9 px ≈ plus petit texte de la carte Borne
+    let w = box.querySelector(':scope > .lks');
+    if (need <= 1.02) { if (w) { box.innerHTML = ''; box.style.height = ''; box.appendChild(el === w ? w.firstElementChild : el); } return; }
+    if (!w) { w = document.createElement('div'); w.className = 'lks'; w.style.cssText = 'transform-origin:0 0'; box.innerHTML = ''; w.appendChild(el); box.appendChild(w); }
+    const bw = box.clientWidth || 800; w.style.width = Math.round(bw * need) + 'px'; w.style.transform = 'scale(' + (1 / need).toFixed(4) + ')'; box.style.overflow = 'hidden';
+    const hh = () => { box.style.height = Math.ceil(w.offsetHeight / need) + 'px'; }; hh(); if (window.ResizeObserver && !w._ro) { w._ro = new ResizeObserver(hh); w._ro.observe(w); } }
+
+  _lkHass() { const C = this._lkc; if (C) Object.keys(C).forEach(k => { const e = C[k].el; if (e && this._h) e.hass = this._h; }); }
   _xpOf(k) { const c = this._c; return k === 'bat' ? c.battery_panel : k === 'ev' ? c.charger : k === 'ecs' ? c.water_heater : k === 'pool' ? c.pool : null; }
   _drawPop() {
     const P = this.$ && this.$('pop'), k = this._open_k; if (!P || !k || !this._D) return;
     this._xp = this._xp || {}; const D = this._D, K = this._kinds(), ti = this._tileVal(k, D), [body, cfg, hint] = this._popBody(k, D);
     const zid = k === 'pac' && this._zones().length > 1 ? this._zone() : null;
     let h = '<div class="hd">' + (ti.ic || '') + es(ti.n) + (k === 'bat' && brandName(this._c) ? ' ' + es(brandName(this._c)) : '') + (zid ? ' <small>· ' + es(this._name(zid)) + '</small>' : '') + '<span class="x" data-x="1">×</span></div>' + body;
-    const L = k === 'pool' || k === 'cam' ? [] : this._list(cfg); L.forEach(x => { h += this._row(es(x.name || this._name(x.entity)), es(this._fmt(x.entity)), x.entity); });
+    const L = k === 'pool' || k === 'cam' || k === 'lgt' ? [] : this._list(cfg); L.forEach(x => { h += this._row(es(x.name || this._name(x.entity)), es(this._fmt(x.entity)), x.entity); });
     if (!L.length && hint && !xcHas(cfg)) h += '<div class="no">Ajoutez d\'autres entités dans l\'éditeur (' + hint + ')</div>';
-    const fo = this.shadowRoot.activeElement; if (this._ph !== h && !(fo && fo.classList && fo.classList.contains('xc-tm'))) { P.innerHTML = h; this._ph = h; }
-    const i = K.indexOf(k), n = K.length, cw = (W0 - 28 - (n - 1) * 10) / n, right = 14 + (i < 0 ? n - 1 : i) * (cw + 10) + cw;
-    P.style.left = clamp(right - 580, 12, W0 - 592) + 'px';
+    const fo = this.shadowRoot.activeElement; if (this._ph !== h && !(fo && fo.classList && (fo.classList.contains('xc-tm') || (fo.hasAttribute && fo.hasAttribute('data-lg'))))) { P.innerHTML = h; this._ph = h; }
+    P.classList.toggle('lk', /^lk\d+$/.test(k)); if (/^lk\d+$/.test(k)) this._lkMount(k, P);
+    const te = this.shadowRoot.querySelector('.kp[data-k="' + k + '"]'), st0 = this.$('kpf').getBoundingClientRect(), right = te && st0.width ? (te.getBoundingClientRect().right - st0.left) / (st0.width / W0) : W0 - 14;
+    const wide = k === 'lgt' && this._lgCur().length > 5, pw = /^lk\d+$/.test(k) ? 900 : wide ? 1000 : 580; P.classList.toggle('w2', wide);
+    P.style.left = clamp(right - pw, 12, W0 - pw - 12) + 'px';
   }
   _popClick(e) {
     e.stopPropagation(); let el = e.target; const P = this.$('pop');
@@ -880,7 +1071,25 @@ class BiwaireMaisonCard extends HTMLElement {
       el = el.parentNode;
     }
   }
+  _lgChange(e) {
+    const t = e.target, g = t && t.getAttribute && t.getAttribute('data-lg'); if (!g) return false;
+    const i = g.indexOf(':'), k = g.slice(0, i), id = g.slice(i + 1);
+    if (k === 'br') this._call('light', 'turn_on', { entity_id: id, brightness_pct: +t.value });
+    else if (k === 'ct') this._call('light', 'turn_on', { entity_id: id, color_temp_kelvin: +t.value });
+    else if (k === 'co') { const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(t.value); if (m) this._call('light', 'turn_on', { entity_id: id, rgb_color: [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] }); }
+    setTimeout(() => { try { t.blur(); } catch (x) { } this._ph = ''; this._drawPop(); }, 900);
+    return true;
+  }
+  _lgAct(a) {
+    const p = a.split(':'), k = p[1];
+    if (k === 'all') this._call('homeassistant', p[2] === 'on' ? 'turn_on' : 'turn_off', { entity_id: this._lgCur().map(x => x.entity) });
+    else if (k === 'r') { this._lgSel = +p[2]; this._ph = ''; this._drawPop(); return; }
+    else if (k === 't') { const s = this._st(p[2]); this._call(p[2].split('.')[0] === 'light' ? 'light' : 'homeassistant', s && s.state === 'on' ? 'turn_off' : 'turn_on', { entity_id: p[2] }); }
+    else if (k === 'c') this._call('light', 'turn_on', { entity_id: p[2], rgb_color: p[3].split(',').map(Number) });
+    setTimeout(() => { this._ph = ''; this._drawPop(); }, 700);
+  }
   _act(a) {
+    if (a.indexOf('lg:') === 0) { this._lgAct(a); return; }
     if (a === 'gtest') { this._gBeep(); return; }
     if (a === 'gmute') { this._gMuted = true; this._ph = ''; this._drawPop(); return; }
     if (a === 'greset') { try { localStorage.removeItem(this._gKey()); } catch (e) { } this._ph = ''; this._drawPop(); return; }
@@ -925,7 +1134,10 @@ const LBL = {
   c2_name: 'Nom de la tuile', c2_soc: 'Batterie (%)', c2_range: 'Autonomie (km)', c2_power: 'Puissance de recharge (W)', c2_charging: 'En charge (binary_sensor)', c2_plug: 'Branchement', c2_time_left: 'Temps de charge restant', c2_lock: 'Verrou', c2_entities: 'Autres entités (affichées en touchant la tuile)'
 };
 PHOTOS.forEach(k => { LBL['img_' + k] = 'Photo « ' + SCENES[k].t + ' »'; });
+Object.assign(LBL, { hide_tiles: 'Tuiles du haut à cacher (cocher celles dont tu n\'as pas besoin)', opacity_top: 'Opacité des tuiles du haut (100 % = comme avant, moins = plus transparent)', linked_cards: 'Cartes liées', light_list: 'Lumières, prises connectées, disjoncteurs à commander', light_rooms: 'Pièces (facultatif)' });
 const HELP = {
+  light_list: 'Une tuile Lumières apparaît : allumer / éteindre, et pour les lumières luminosité, couleur et blanc chaud / froid.',
+  light_rooms: 'Pour ranger par pièce : ajoute une pièce, donne-lui un nom et choisis ses lumières.',
   window_snow: 'De la neige tombe derrière la fenêtre du salon, sur la photo de Noël de la carte (pas sur votre propre photo).',
   tree_multicolor: 'Cochez pour des guirlandes rouges, vertes, bleues, jaunes, roses… au lieu du blanc chaud.',
   tree_lights: 'Le sapin, la guirlande et la couronne de la cheminée scintillent sur la photo de Noël de la carte (pas sur votre propre photo).',
@@ -999,9 +1211,12 @@ const SCHEMA = [
     { name: 'gi_sound', selector: { boolean: {} } }] },
   { type: 'expandable', name: 'tariffs', title: 'Tarifs et heures creuses', icon: 'mdi:currency-eur', schema: [{ type: 'grid', name: '', schema: [{ name: 'hp', selector: EUR }, { name: 'hc', selector: EUR },
     { name: 'hc_start', selector: { number: { min: 0, max: 23, step: 1, mode: 'box' } } }, { name: 'hc_end', selector: { number: { min: 0, max: 23, step: 1, mode: 'box' } } }] }, { name: 'hc_ranges', selector: { text: {} } }] },
+  { type: 'expandable', name: 'link_box', title: 'Cartes liées (boutons qui ouvrent une autre carte)', icon: 'mdi:card-multiple-outline', schema: [{ name: 'linked_cards', selector: { object: { multiple: true, label_field: 'name', fields: { name: { required: true, selector: { text: {} } }, card: { required: true, selector: { object: {} } } } } } }] },
+  { type: 'expandable', name: 'light_box', title: 'Lumières et prises (tuile en option)', icon: 'mdi:lightbulb-group', schema: [{ name: 'light_list', selector: { entity: { multiple: true, domain: ['light', 'switch'] } } }, { name: 'light_rooms', selector: { object: { multiple: true, label_field: 'name', fields: { name: { required: true, selector: { text: {} } }, entities: { required: true, selector: { entity: { multiple: true, domain: ['light', 'switch'] } } } } } } }] },
   { type: 'expandable', name: 'cam_box', title: 'Caméras (tuile en option)', icon: 'mdi:cctv', schema: [{ name: 'cam_list', selector: { entity: { multiple: true, domain: 'camera' } } }] },
   { type: 'expandable', name: 'images', title: 'Vos propres photos (facultatif)', icon: 'mdi:image-multiple', schema: PHOTOS.map(k => ({ name: 'img_' + k, selector: { text: {} } })) },
   { type: 'expandable', name: '', flatten: true, title: 'Affichage et options', icon: 'mdi:tune', schema: [
+    { name: 'hide_tiles', selector: { select: { multiple: true, mode: 'list', options: [{ value: 'sol', label: 'Solaire' }, { value: 'hou', label: 'Maison' }, { value: 'bat', label: 'Batteries' }, { value: 'ext', label: 'Extérieur' }, { value: 'grd', label: 'Réseau' }, { value: 'ev', label: 'Voiture' }, { value: 'ev2', label: 'Voiture 2' }, { value: 'ecs', label: 'Eau chaude (ECS)' }, { value: 'pac', label: 'Chauffage / pompe à chaleur' }, { value: 'pool', label: 'Piscine' }, { value: 'cam', label: 'Caméras' }, { value: 'lgt', label: 'Lumières' }] } } }, { name: 'opacity_top', selector: { number: { min: 0, max: 100, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
     { name: 'pv_max', selector: { number: { min: 100, max: 40000, step: 100, mode: 'box', unit_of_measurement: 'W' } } },
     { type: 'grid', name: '', schema: [{ name: 'fullscreen_button', selector: { boolean: {} } }, { name: 'invert_grid', selector: { boolean: {} } }, { name: 'invert_bat', selector: { boolean: {} } }] }] }
 ];
@@ -1020,13 +1235,21 @@ function toForm(c) {
   const c2 = c.car2 || {}; d.car2 = { c2_entities: ids(c2.entities) }; CAR2.forEach(x => { d.car2['c2_' + x] = c2[x] || ''; });
   const tp = Object.assign({}, c.temperatures || {}); if ('house' in tp) { tp.house_t = tp.house; delete tp.house; } d.temperatures = tp;
   d.cam_box = { cam_list: ids(c.cameras) }; delete d.cameras;
+  d.hide_tiles = Array.isArray(c.hide_tiles) ? c.hide_tiles : []; d.opacity_top = c.opacity_top != null ? +c.opacity_top : 100;
+  d.link_box = { linked_cards: (c.linked_cards || []).map(x => ({ name: x.name || '', card: x.card || {} })) }; delete d.linked_cards; d.light_box = { light_list: ids(c.lights), light_rooms: (c.light_rooms || []).map(r => ({ name: r.name || '', entities: ids(r.entities) })) }; delete d.lights; delete d.light_rooms;
   const im = c.images || {}; d.images = {}; PHOTOS.forEach(k => { d.images['img_' + k] = im[k] || ''; });
   return d;
 }
 function fromForm(d, type, prev) {
   const c = { type }, bats = []; prev = prev || {};
   Object.keys(d).forEach(k => {
-    if (k === 'type' || k === 'charger' || k === 'pool' || k === 'battery_panel' || k === 'cameras') return;
+    if (k === 'type' || k === 'charger' || k === 'pool' || k === 'battery_panel' || k === 'cameras' || k === 'lights' || k === 'light_rooms') return;
+    if (k === 'link_box') { const R = ((d[k] || {}).linked_cards || []).filter(x => x && String(x.name || '').trim() && x.card && x.card.type).map(x => ({ name: String(x.name).trim(), card: x.card })); if (R.length) c.linked_cards = R; return; }
+    if (k === 'light_box') { const f = d[k] || {}, e = keep(prev.lights, f.light_list); if (e.length) c.lights = e;
+      const R = (Array.isArray(f.light_rooms) ? f.light_rooms : []).map((r, i) => { const nm = String((r && r.name) || '').trim(), po = (prev.light_rooms || []).find(x => x && x.name === nm) || (prev.light_rooms || [])[i], en = keep(po && po.entities, r && r.entities); return nm && en.length ? { name: nm, entities: en } : null; }).filter(Boolean);
+      if (R.length) c.light_rooms = R; return; }
+    if (k === 'hide_tiles') { if (Array.isArray(d[k]) && d[k].length) c[k] = d[k]; return; }
+    if (k === 'opacity_top') { if (d[k] != null && d[k] !== '' && +d[k] !== 100) c.opacity_top = +d[k]; return; }
     if (k === 'cam_box') { const e = keep(prev.cameras, (d[k] || {}).cam_list); if (e.length) c.cameras = e; return; }
     if (/^bat[1-8]$/.test(k)) { const b = clean(d[k]); if (b) bats[+k.slice(3) - 1] = b; return; }
     if (k === 'fullscreen_button' || k === 'effects' || k === 'flows' || k === 'tree_lights' || k === 'window_snow' || k === 'fire_anim') { if (d[k] === false) c[k] = false; return; }
